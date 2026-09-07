@@ -9,7 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link th:href="@{/styles/css/main.css}" rel="stylesheet"/>
+    <link th:href="@{/css/main.css}" rel="stylesheet"/>
     <title>Title</title>
 </head>
 <body>
@@ -32,11 +32,11 @@
         <tbody>
         <tr th:each="order: ${orders}">
             <td><span class="float-end" th:text="${order.id}"/></td>
-            <td><span class="float-end" th:text="${order.client}"/></td>
-            <td><span class="float-end" th:text="${order.employee}"/></td>
+            <td><span class="float-end" th:text="${order.client != null ? order.client.name : ''}"/></td>
+            <td><span class="float-end" th:text="${order.employee != null ? order.employee.name : ''}"/></td>
             <td>
                 <div th:if="${order.approved}">
-                    <a th:href="@{orders/}+${order.id}+@{/unapproved}">
+                    <a th:href="@{/orders/{id}/unapproved(id=${order.id})}">
                       <span class="icon">
                         <i class="fa fa-check"></i>
                       </span>
@@ -45,7 +45,7 @@
                 </div>
                 <!-- ELSE -->
                 <div th:unless="${order.approved}">
-                    <a th:href="@{orders/}+${order.id}+@{/approved}">
+                    <a th:href="@{/orders/{id}/approved(id=${order.id})}">
                     <span class="icon">
                           <i class="fa fa-minus"></i>
                     </span>
@@ -53,15 +53,15 @@
                     </a>
                 </div>
             </td>
-            <td><span class="float-end" th:text="${order.getAmount}"/></td>
+            <td><span class="float-end" th:text="${order.amount}"/></td>
             <td>
                 <div>
-                    <a th:href="@{orders/}+${order.id}+@{/delete}">
+                    <a th:href="@{/orders/{id}/delete(id=${order.id})}">
                         <i class="fa fa-times"></i>
                     </a>
                 </div>
                 <div>
-                    <a th:href="@{orders/}+${order.id}+@{/edit}">
+                    <a th:href="@{/orders/{id}/edit(id=${order.id})}">
                         <i class="fa fa-edit"></i>
                     </a>
                 </div>
@@ -70,7 +70,7 @@
         </tr>
         </tbody>
     </table>
-    <a th:href="@{orders/add}" class="btn btn-primary" th:text="#{orders.btn.new}"></a>
+    <a th:href="@{/orders/add}" class="btn btn-primary" th:text="#{orders.btn.new}"></a>
 </main>
 <div th:insert="~{footer::footer}"></div>
 </body>

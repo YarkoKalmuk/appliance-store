@@ -64,18 +64,18 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/index", "/login", "/css/**", "/error/**", "/h2-console/**").permitAll()
+                        .requestMatchers(
+                                "/", "/index", "/login",
+                                "/clients/**", "/employees/**", "/manufacturers/**", "/appliances/**", "/orders/**",
+                                "/css/**", "/styles/**", "/error/**", "/h2-console/**"
+                        ).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/clients", "/api/clients/authenticate", "/api/employees/authenticate").permitAll()
                         .requestMatchers("/api/manufacturers/**", "/api/appliances/**").hasAnyRole("ADMIN", "EMPLOYEE")
                         .requestMatchers("/api/orders/**").hasAnyRole("ADMIN", "EMPLOYEE", "CUSTOMER")
                         .requestMatchers("/api/employees/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
-                .formLogin(form -> form
-                        .loginPage("/login")
-                        .defaultSuccessUrl("/", true)
-                        .permitAll()
-                )
+                .formLogin(form -> form.permitAll())
                 .logout(logout -> logout.logoutSuccessUrl("/login?logout").permitAll())
                 .exceptionHandling(ex -> ex.accessDeniedPage("/error/403"))
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));

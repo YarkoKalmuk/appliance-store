@@ -12,7 +12,7 @@
 <body>
 <div th:insert="~{menunavy::navy}"></div>
 <h1 th:text="#{employee.btn.new}"></h1>
-<form action="#" th:action="@{add-employee}" th:object="${employee}" method="post">
+<form action="#" th:action="@{/employees/add}" th:object="${employee}" method="post">
     <p><span th:text="#{object.user.name}"></span> <input type="text" th:field="*{name}"/></p>
     <p><span th:text="#{object.user.email}"></span> <input type="text" th:field="*{email}"/></p>
     <p><span th:text="#{object.user.password}"></span> <input type="text" th:field="*{password}"/></p>
