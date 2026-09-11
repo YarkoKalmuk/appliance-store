@@ -68,29 +68,23 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
                 .authorizeHttpRequests(auth -> auth
-                        // Public URLs - accessible to everyone
+                        // Public
                         .requestMatchers("/", "/index", "/login", "/logout", "/register")
                         .permitAll()
-                        // Static resources
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/styles/**")
                         .permitAll()
-                        // Public appliance catalog and search
                         .requestMatchers("/appliances", "/appliances/search", "/appliances/page/**")
                         .permitAll()
-                        // Public error pages and h2 console
                         .requestMatchers("/error/**", "/h2-console/**")
                         .permitAll()
-                        // API public endpoints for registration and authentication
                         .requestMatchers(HttpMethod.POST, "/api/clients", "/api/clients/authenticate")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/appliances/**")
                         .permitAll()
                         
-                        // Admin/Employee endpoints - order approval
+                        // Admin/Employee
                         .requestMatchers("/orders/approve/**", "/api/orders/approve/**")
                         .hasAnyRole("ADMIN", "EMPLOYEE")
-                        
-                        // Admin/Employee endpoints - product management
                         .requestMatchers("/appliances/add", "/appliances/edit/**", "/appliances/delete/**")
                         .hasAnyRole("ADMIN", "EMPLOYEE")
                         .requestMatchers(HttpMethod.POST, "/api/appliances/**", "/api/appliances")
@@ -99,16 +93,14 @@ public class SecurityConfig {
                         .hasAnyRole("ADMIN", "EMPLOYEE")
                         .requestMatchers(HttpMethod.DELETE, "/api/appliances/**")
                         .hasAnyRole("ADMIN", "EMPLOYEE")
-                        
-                        // Admin/Employee endpoints - manufacturer management
                         .requestMatchers("/manufacturers/**", "/api/manufacturers/**")
                         .hasAnyRole("ADMIN", "EMPLOYEE")
                         
-                        // Admin only - employee management
+                        // Admin
                         .requestMatchers("/employees/**", "/api/employees/**")
                         .hasRole("ADMIN")
                         
-                        // Customer/Authenticated endpoints - cart and orders
+                        // Customer/Authenticated
                         .requestMatchers("/cart/**")
                         .hasAnyRole("CUSTOMER", "ADMIN", "EMPLOYEE")
                         .requestMatchers("/profile/**", "/orders/**")
@@ -117,8 +109,7 @@ public class SecurityConfig {
                         .hasAnyRole("CUSTOMER", "ADMIN", "EMPLOYEE")
                         .requestMatchers(HttpMethod.GET, "/api/orders/**")
                         .hasAnyRole("CUSTOMER", "ADMIN", "EMPLOYEE")
-                        
-                        // All other requests require authentication
+
                         .anyRequest()
                         .authenticated()
                 )
