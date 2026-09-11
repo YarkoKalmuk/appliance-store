@@ -39,7 +39,11 @@ public class SecurityConfig {
                 .password(passwordEncoder.encode("Admin#12345"))
                 .roles("ADMIN")
                 .build();
-        return new InMemoryUserDetailsManager(admin);
+        UserDetails employee = User.withUsername("employee@store.local")
+                .password(passwordEncoder.encode("Emp#12345"))
+                .roles("EMPLOYEE")
+                .build();
+        return new InMemoryUserDetailsManager(admin, employee);
     }
 
     @Bean
@@ -64,21 +68,81 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/", "/index", "/login",
-                                "/clients/**", "/employees/**", "/manufacturers/**", "/appliances/**", "/orders/**",
-                                "/css/**", "/styles/**", "/error/**", "/h2-console/**"
-                        ).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/clients", "/api/clients/authenticate", "/api/employees/authenticate").permitAll()
-                        .requestMatchers("/api/manufacturers/**", "/api/appliances/**").hasAnyRole("ADMIN", "EMPLOYEE")
-                        .requestMatchers("/api/orders/**").hasAnyRole("ADMIN", "EMPLOYEE", "CUSTOMER")
-                        .requestMatchers("/api/employees/**").hasRole("ADMIN")
-                        .anyRequest().authenticated()
+                        // Public URLs - accessible to everyone
+                        .requestMatchers("/", "/index", "/login", "/logout", "/register")
+                        .permitAll()
+                        // Static resources
+                        .requestMatchers("/css/**", "/js/**", "/images/**", "/styles/**")
+                        .permitAll()
+                        // Public appliance catalog and search
+                        .requestMatchers("/appliances", "/appliances/search", "/appliances/page/**")
+                        .permitAll()
+                        // Public error pages and h2 console
+                        .requestMatchers("/error/**", "/h2-console/**")
+                        .permitAll()
+                        // API public endpoints for registration and authentication
+                        .requestMatchers(HttpMethod.POST, "/api/clients", "/api/clients/authenticate")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/appliances/**")
+                        .permitAll()
+                        
+                        // Admin/Employee endpoints - order approval
+                        .requestMatchers("/orders/approve/**", "/api/orders/approve/**")
+                        .hasAnyRole("ADMIN", "EMPLOYEE")
+                        
+                        // Admin/Employee endpoints - product management
+                        .requestMatchers("/appliances/add", "/appliances/edit/**", "/appliances/delete/**")
+                        .hasAnyRole("ADMIN", "EMPLOYEE")
+                        .requestMatchers(HttpMethod.POST, "/api/appliances/**", "/api/appliances")
+                        .hasAnyRole("ADMIN", "EMPLOYEE")
+                        .requestMatchers(HttpMethod.PUT, "/api/appliances/**")
+                        .hasAnyRole("ADMIN", "EMPLOYEE")
+                        .requestMatchers(HttpMethod.DELETE, "/api/appliances/**")
+                        .hasAnyRole("ADMIN", "EMPLOYEE")
+                        
+                        // Admin/Employee endpoints - manufacturer management
+                        .requestMatchers("/manufacturers/**", "/api/manufacturers/**")
+                        .hasAnyRole("ADMIN", "EMPLOYEE")
+                        
+                        // Admin only - employee management
+                        .requestMatchers("/employees/**", "/api/employees/**")
+                        .hasRole("ADMIN")
+                        
+                        // Customer/Authenticated endpoints - cart and orders
+                        .requestMatchers("/cart/**")
+                        .hasAnyRole("CUSTOMER", "ADMIN", "EMPLOYEE")
+                        .requestMatchers("/profile/**", "/orders/**")
+                        .hasAnyRole("CUSTOMER", "ADMIN", "EMPLOYEE")
+                        .requestMatchers(HttpMethod.POST, "/api/orders/**")
+                        .hasAnyRole("CUSTOMER", "ADMIN", "EMPLOYEE")
+                        .requestMatchers(HttpMethod.GET, "/api/orders/**")
+                        .hasAnyRole("CUSTOMER", "ADMIN", "EMPLOYEE")
+                        
+                        // All other requests require authentication
+                        .anyRequest()
+                        .authenticated()
                 )
-                .formLogin(form -> form.permitAll())
-                .logout(logout -> logout.logoutSuccessUrl("/login?logout").permitAll())
-                .exceptionHandling(ex -> ex.accessDeniedPage("/error/403"))
-                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
+                        .defaultSuccessUrl("/", true)
+                        .failureUrl("/login?error")
+                        .permitAll()
+                )
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login?logout")
+                        .invalidateHttpSession(true)
+                        .clearAuthentication(true)
+                        .permitAll()
+                )
+                .exceptionHandling(ex -> ex
+                        .accessDeniedPage("/error/403")
+                        .authenticationEntryPoint((request, response, authException) -> response.sendRedirect("/login"))
+                )
+                .headers(headers -> headers
+                        .frameOptions(frame -> frame.sameOrigin())
+                );
 
         return http.build();
     }
