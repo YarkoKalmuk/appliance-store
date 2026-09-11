@@ -1,9 +1,12 @@
 package com.epam.rd.autocode.assessment.appliances.controller;
 
+import com.epam.rd.autocode.assessment.appliances.dto.ApplianceDTO;
 import com.epam.rd.autocode.assessment.appliances.model.Appliance;
 import com.epam.rd.autocode.assessment.appliances.model.Category;
 import com.epam.rd.autocode.assessment.appliances.model.PowerType;
 import com.epam.rd.autocode.assessment.appliances.service.ApplianceService;
+import jakarta.validation.Valid;
+import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,13 +19,16 @@ import java.util.List;
 public class ApplianceController {
 
     private final ApplianceService applianceService;
+    private final ModelMapper modelMapper;
 
-    public ApplianceController(ApplianceService applianceService) {
+    public ApplianceController(ApplianceService applianceService, ModelMapper modelMapper) {
         this.applianceService = applianceService;
+        this.modelMapper = modelMapper;
     }
 
     @PostMapping
-    public ResponseEntity<Appliance> createAppliance(@RequestBody Appliance appliance) {
+    public ResponseEntity<Appliance> createAppliance(@Valid @RequestBody ApplianceDTO applianceDTO) {
+        Appliance appliance = modelMapper.map(applianceDTO, Appliance.class);
         Appliance created = applianceService.createAppliance(appliance);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
@@ -72,8 +78,9 @@ public class ApplianceController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Appliance> updateAppliance(@PathVariable Long id, @RequestBody Appliance applianceUpdates) {
-        Appliance updated = applianceService.updateAppliance(id, applianceUpdates);
+    public ResponseEntity<Appliance> updateAppliance(@PathVariable Long id, @Valid @RequestBody ApplianceDTO applianceUpdates) {
+        Appliance applianceUpdate = modelMapper.map(applianceUpdates, Appliance.class);
+        Appliance updated = applianceService.updateAppliance(id, applianceUpdate);
         return ResponseEntity.ok(updated);
     }
 

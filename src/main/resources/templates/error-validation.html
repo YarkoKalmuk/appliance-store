@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{error.validation}">Validation Error</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 700px;
+            margin: 50px auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 30px;
+            border-left: 4px solid #ffc107;
+        }
+        .error-header {
+            color: #ffc107;
+            margin-bottom: 20px;
+        }
+        .error-message {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .validation-errors {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .validation-errors h4 {
+            margin-top: 0;
+            color: #856404;
+        }
+        .field-error {
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #ffeaa7;
+        }
+        .field-error:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .field-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+        .field-error-message {
+            color: #856404;
+            font-size: 13px;
+            margin-top: 4px;
+            margin-left: 10px;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            font-size: 14px;
+        }
+        .button-primary {
+            background-color: #ffc107;
+            color: #333;
+        }
+        .button-primary:hover {
+            background-color: #e0a800;
+        }
+        .button-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        .button-secondary:hover {
+            background-color: #545b62;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="error-header" th:text="#{error.validation}">Validation Error</h1>
+        
+        <div class="error-message" th:text="${message}">
+            Please check the errors below and correct your input.
+        </div>
+        
+        <div th:if="${fieldErrors and not fieldErrors.isEmpty()}" class="validation-errors">
+            <h4 th:text="#{error.validation}">Validation Errors</h4>
+            <div th:each="error : ${fieldErrors.entrySet()}" class="field-error">
+                <div class="field-name" th:text="${error.key}">fieldName</div>
+                <div class="field-error-message" th:text="${error.value}">Error message</div>
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <button onclick="history.back()" class="button button-primary" th:text="#{button.back}">Go Back</button>
+            <a href="/" class="button button-secondary" th:text="#{nav.home}">Back to Home</a>
+        </div>
+    </div>
+</body>
+</html>

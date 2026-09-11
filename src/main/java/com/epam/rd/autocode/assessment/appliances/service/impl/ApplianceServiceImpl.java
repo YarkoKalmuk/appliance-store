@@ -1,10 +1,13 @@
 package com.epam.rd.autocode.assessment.appliances.service.impl;
 
+import com.epam.rd.autocode.assessment.appliances.dto.ApplianceDTO;
+import com.epam.rd.autocode.assessment.appliances.exception.ProductNotFoundException;
 import com.epam.rd.autocode.assessment.appliances.model.Appliance;
 import com.epam.rd.autocode.assessment.appliances.model.Category;
 import com.epam.rd.autocode.assessment.appliances.model.PowerType;
 import com.epam.rd.autocode.assessment.appliances.repository.ApplianceRepository;
 import com.epam.rd.autocode.assessment.appliances.service.ApplianceService;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.List;
@@ -14,13 +17,16 @@ import java.util.Optional;
 public class ApplianceServiceImpl implements ApplianceService {
     
     private final ApplianceRepository applianceRepository;
+    private final ModelMapper modelMapper;
     
-    public ApplianceServiceImpl(ApplianceRepository applianceRepository) {
+    public ApplianceServiceImpl(ApplianceRepository applianceRepository, ModelMapper modelMapper) {
         this.applianceRepository = applianceRepository;
+        this.modelMapper = modelMapper;
     }
     
     @Override
     public Appliance createAppliance(Appliance appliance) {
+        validateAppliance(appliance);
         return applianceRepository.save(appliance);
     }
     
@@ -32,6 +38,43 @@ public class ApplianceServiceImpl implements ApplianceService {
     @Override
     public List<Appliance> getAllAppliances() {
         return applianceRepository.findAll();
+    }
+    
+    @Override
+    public List<Appliance> getAppliancesByPage(int offset, int limit) {
+        if (offset < 0 || limit <= 0) {
+            throw new IllegalArgumentException("Offset must be >= 0 and limit must be > 0");
+        }
+        return applianceRepository.findAll().stream()
+                .skip(offset)
+                .limit(limit)
+                .toList();
+    }
+    
+    @Override
+    public List<Appliance> getAppliancesSorted(String sortBy, String direction) {
+        if (sortBy == null || sortBy.trim().isEmpty()) {
+            throw new IllegalArgumentException("Sort field cannot be empty");
+        }
+        if (direction == null || direction.trim().isEmpty()) {
+            direction = "ASC";
+        }
+        
+        List<Appliance> appliances = applianceRepository.findAll();
+        boolean ascending = "ASC".equalsIgnoreCase(direction);
+        
+        return appliances.stream()
+                .sorted((a1, a2) -> {
+                    int comparison = 0;
+                    switch (sortBy.toLowerCase()) {
+                        case "name" -> comparison = a1.getName().compareTo(a2.getName());
+                        case "price" -> comparison = a1.getPrice().compareTo(a2.getPrice());
+                        case "power" -> comparison = Integer.compare(a1.getPower(), a2.getPower());
+                        default -> throw new IllegalArgumentException("Invalid sort field: " + sortBy);
+                    }
+                    return ascending ? comparison : -comparison;
+                })
+                .toList();
     }
     
     @Override
@@ -65,31 +108,62 @@ public class ApplianceServiceImpl implements ApplianceService {
     }
     
     @Override
+    public List<Appliance> searchAppliancesWithPagination(String keyword, int offset, int limit) {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            throw new IllegalArgumentException("Keyword cannot be empty");
+        }
+        if (offset < 0 || limit <= 0) {
+            throw new IllegalArgumentException("Offset must be >= 0 and limit must be > 0");
+        }
+        return applianceRepository.searchByKeyword(keyword).stream()
+                .skip(offset)
+                .limit(limit)
+                .toList();
+    }
+    
+    @Override
     public Appliance updateAppliance(Long id, Appliance applianceUpdates) {
-        return applianceRepository.findById(id)
-                .map(appliance -> {
-                    if (applianceUpdates.getName() != null) {
-                        appliance.setName(applianceUpdates.getName());
-                    }
-                    if (applianceUpdates.getPrice() != null) {
-                        appliance.setPrice(applianceUpdates.getPrice());
-                    }
-                    if (applianceUpdates.getCategory() != null) {
-                        appliance.setCategory(applianceUpdates.getCategory());
-                    }
-                    if (applianceUpdates.getPowerType() != null) {
-                        appliance.setPowerType(applianceUpdates.getPowerType());
-                    }
-                    if (applianceUpdates.getDescription() != null) {
-                        appliance.setDescription(applianceUpdates.getDescription());
-                    }
-                    return applianceRepository.save(appliance);
-                })
-                .orElseThrow(() -> new RuntimeException("Appliance not found with id: " + id));
+        Appliance appliance = applianceRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+        
+        if (applianceUpdates.getName() != null) {
+            appliance.setName(applianceUpdates.getName());
+        }
+        if (applianceUpdates.getPrice() != null) {
+            if (applianceUpdates.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
+                throw new IllegalArgumentException("Price must be greater than zero");
+            }
+            appliance.setPrice(applianceUpdates.getPrice());
+        }
+        if (applianceUpdates.getCategory() != null) {
+            appliance.setCategory(applianceUpdates.getCategory());
+        }
+        if (applianceUpdates.getPowerType() != null) {
+            appliance.setPowerType(applianceUpdates.getPowerType());
+        }
+        if (applianceUpdates.getDescription() != null) {
+            appliance.setDescription(applianceUpdates.getDescription());
+        }
+        return applianceRepository.save(appliance);
     }
     
     @Override
     public void deleteAppliance(Long id) {
+        if (!applianceRepository.existsById(id)) {
+            throw new ProductNotFoundException(id);
+        }
         applianceRepository.deleteById(id);
+    }
+    
+    private void validateAppliance(Appliance appliance) {
+        if (appliance == null) {
+            throw new IllegalArgumentException("Appliance cannot be null");
+        }
+        if (appliance.getName() == null || appliance.getName().trim().isEmpty()) {
+            throw new IllegalArgumentException("Appliance name cannot be empty");
+        }
+        if (appliance.getPrice() == null || appliance.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Appliance price must be greater than zero");
+        }
     }
 }

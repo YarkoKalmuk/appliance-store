@@ -14,6 +14,10 @@ public interface ApplianceService {
     Optional<Appliance> getApplianceById(Long id);
 
     List<Appliance> getAllAppliances();
+    
+    List<Appliance> getAppliancesByPage(int offset, int limit);
+    
+    List<Appliance> getAppliancesSorted(String sortBy, String direction);
 
     List<Appliance> getAppliancesByCategory(Category category);
 
@@ -26,6 +30,8 @@ public interface ApplianceService {
     List<Appliance> getAppliancesByMinimumPower(Integer power);
 
     List<Appliance> searchAppliances(String keyword);
+    
+    List<Appliance> searchAppliancesWithPagination(String keyword, int offset, int limit);
 
     Appliance updateAppliance(Long id, Appliance applianceUpdates);
 

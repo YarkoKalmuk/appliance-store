@@ -1,10 +1,15 @@
 package com.epam.rd.autocode.assessment.appliances.service.impl;
 
+import com.epam.rd.autocode.assessment.appliances.dto.OrderDTO;
+import com.epam.rd.autocode.assessment.appliances.exception.EmployeeNotFoundException;
+import com.epam.rd.autocode.assessment.appliances.exception.OrderNotFoundException;
 import com.epam.rd.autocode.assessment.appliances.model.Orders;
 import com.epam.rd.autocode.assessment.appliances.repository.EmployeeRepository;
 import com.epam.rd.autocode.assessment.appliances.repository.OrdersRepository;
 import com.epam.rd.autocode.assessment.appliances.service.OrderService;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,20 +18,26 @@ public class OrderServiceImpl implements OrderService {
     
     private final OrdersRepository ordersRepository;
     private final EmployeeRepository employeeRepository;
+    private final ModelMapper modelMapper;
     
-    public OrderServiceImpl(OrdersRepository ordersRepository, EmployeeRepository employeeRepository) {
+    public OrderServiceImpl(OrdersRepository ordersRepository, EmployeeRepository employeeRepository, ModelMapper modelMapper) {
         this.ordersRepository = ordersRepository;
         this.employeeRepository = employeeRepository;
+        this.modelMapper = modelMapper;
     }
     
     @Override
     public Orders createOrder(Orders order) {
+        validateOrder(order);
         order.setApproved(false);
         return ordersRepository.save(order);
     }
     
     @Override
     public Optional<Orders> getOrderById(Long id) {
+        if (id == null || id <= 0) {
+            throw new IllegalArgumentException("Order ID must be valid");
+        }
         return ordersRepository.findById(id);
     }
     
@@ -57,33 +68,56 @@ public class OrderServiceImpl implements OrderService {
     
     @Override
     public Orders approveOrder(Long orderId, Long employeeId) {
-        return ordersRepository.findById(orderId)
-                .map(order -> {
-                    order.setApproved(true);
-                    order.setEmployee(employeeRepository.findById(employeeId)
-                            .orElseThrow(() -> new RuntimeException("Employee not found with id: " + employeeId)));
-                    return ordersRepository.save(order);
-                })
-                .orElseThrow(() -> new RuntimeException("Order not found with id: " + orderId));
+        Orders order = ordersRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException(orderId));
+        
+        if (employeeId == null || employeeId <= 0) {
+            throw new IllegalArgumentException("Employee ID must be valid");
+        }
+        
+        order.setApproved(true);
+        order.setEmployee(employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new EmployeeNotFoundException(employeeId)));
+        return ordersRepository.save(order);
     }
     
     @Override
     public Orders updateOrder(Long id, Orders orderUpdates) {
-        return ordersRepository.findById(id)
-                .map(order -> {
-                    if (orderUpdates.getClient() != null) {
-                        order.setClient(orderUpdates.getClient());
-                    }
-                    if (orderUpdates.getOrderRowSet() != null) {
-                        order.setOrderRowSet(orderUpdates.getOrderRowSet());
-                    }
-                    return ordersRepository.save(order);
-                })
-                .orElseThrow(() -> new RuntimeException("Order not found with id: " + id));
+        Orders order = ordersRepository.findById(id)
+                .orElseThrow(() -> new OrderNotFoundException(id));
+        
+        if (orderUpdates.getClient() != null) {
+            order.setClient(orderUpdates.getClient());
+        }
+        if (orderUpdates.getOrderRowSet() != null) {
+            order.setOrderRowSet(orderUpdates.getOrderRowSet());
+        }
+        return ordersRepository.save(order);
     }
     
     @Override
     public void deleteOrder(Long id) {
+        if (!ordersRepository.existsById(id)) {
+            throw new OrderNotFoundException(id);
+        }
         ordersRepository.deleteById(id);
+    }
+    
+    private void validateOrder(Orders order) {
+        if (order == null) {
+            throw new IllegalArgumentException("Order cannot be null");
+        }
+        if (order.getClient() == null) {
+            throw new IllegalArgumentException("Order must have a client");
+        }
+        if (order.getOrderRowSet() == null || order.getOrderRowSet().isEmpty()) {
+            throw new IllegalArgumentException("Order must have at least one item");
+        }
+    }
+    
+    public BigDecimal calculateOrderTotal(Long orderId) {
+        Orders order = ordersRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException(orderId));
+        return order.getAmount();
     }
 }

@@ -1,10 +1,12 @@
 package com.epam.rd.autocode.assessment.appliances.controller;
 
+import com.epam.rd.autocode.assessment.appliances.dto.ClientDTO;
 import com.epam.rd.autocode.assessment.appliances.model.Client;
 import com.epam.rd.autocode.assessment.appliances.service.ClientService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,13 +19,16 @@ import java.util.Map;
 public class ClientController {
 
     private final ClientService clientService;
+    private final ModelMapper modelMapper;
 
-    public ClientController(ClientService clientService) {
+    public ClientController(ClientService clientService, ModelMapper modelMapper) {
         this.clientService = clientService;
+        this.modelMapper = modelMapper;
     }
 
     @PostMapping
-    public ResponseEntity<Client> registerClient(@RequestBody Client client) {
+    public ResponseEntity<Client> registerClient(@Valid @RequestBody ClientDTO clientDTO) {
+        Client client = modelMapper.map(clientDTO, Client.class);
         Client created = clientService.registerClient(client);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
@@ -41,8 +46,9 @@ public class ClientController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Client> updateClient(@PathVariable Long id, @RequestBody Client clientUpdates) {
-        return ResponseEntity.ok(clientService.updateClient(id, clientUpdates));
+    public ResponseEntity<Client> updateClient(@PathVariable Long id, @Valid @RequestBody ClientDTO clientUpdates) {
+        Client clientUpdate = modelMapper.map(clientUpdates, Client.class);
+        return ResponseEntity.ok(clientService.updateClient(id, clientUpdate));
     }
 
     @DeleteMapping("/{id}")
@@ -64,7 +70,10 @@ public class ClientController {
     }
 
     public record ClientAuthRequest(
-            @NotBlank @Email String email,
-            @NotBlank String password
+            @NotBlank(message = "validation.not.blank")
+            @Email(message = "validation.email.invalid")
+            String email,
+            @NotBlank(message = "validation.not.blank")
+            String password
     ) {}
 }

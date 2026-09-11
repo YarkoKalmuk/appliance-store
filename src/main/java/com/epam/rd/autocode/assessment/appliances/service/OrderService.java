@@ -1,6 +1,7 @@
 package com.epam.rd.autocode.assessment.appliances.service;
 
 import com.epam.rd.autocode.assessment.appliances.model.Orders;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,4 +25,6 @@ public interface OrderService {
     Orders updateOrder(Long id, Orders orderUpdates);
 
     void deleteOrder(Long id);
+    
+    BigDecimal calculateOrderTotal(Long orderId);
 }
