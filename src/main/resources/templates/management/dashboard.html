@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{page.dashboard}">Admin Dashboard</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { padding-top: 76px; background-color: #f8f9fa; }
+        .section-title { font-size: 2rem; font-weight: 700; color: #333; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 3px solid #007bff; }
+        .stat-card { background: white; border-radius: 8px; padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); text-align: center; transition: transform 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .stat-icon { font-size: 2.5rem; margin-bottom: 15px; }
+        .stat-icon.primary { color: #007bff; }
+        .stat-icon.success { color: #28a745; }
+        .stat-icon.warning { color: #ffc107; }
+        .stat-icon.danger { color: #dc3545; }
+        .stat-number { font-size: 2rem; font-weight: 700; color: #333; }
+        .stat-label { color: #6c757d; font-size: 0.95rem; margin-top: 10px; }
+        .action-card { background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        .action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .action-link { text-decoration: none; color: #333; transition: all 0.3s; }
+        .action-link:hover { text-decoration: none; color: #007bff; }
+        .action-link-card { border: 2px solid #e9ecef; border-radius: 8px; padding: 20px; text-align: center; transition: all 0.3s; }
+        .action-link-card:hover { border-color: #007bff; background-color: #f8f9fa; }
+        .action-link-icon { font-size: 2rem; margin-bottom: 10px; color: #007bff; }
+        .list-card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden; }
+        .list-header { background-color: #f8f9fa; padding: 20px; border-bottom: 1px solid #ddd; }
+        .table { margin: 0; }
+        .badge-pending { background-color: #fff3cd; color: #664d03; }
+        .badge-approved { background-color: #d1e7dd; color: #0f5132; }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" th:href="@{/}"><i class="fas fa-plug"></i> <span th:text="#{app.name}">Appliance Store</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link active" th:href="@{/management/dashboard}" th:text="#{nav.dashboard}">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/management/appliances}" th:text="#{nav.products}">Products</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/management/orders}" th:text="#{nav.orders}">Orders</a></li>
+                <li class="nav-item">
+                    <form method="post" th:action="@{/logout}" style="display: inline;">
+                        <button type="submit" class="btn btn-outline-light btn-sm"><span th:text="#{btn.logout}">Logout</span></button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="py-4">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h1 class="section-title" th:text="#{page.dashboard}">Admin Dashboard</h1>
+            <span class="badge bg-primary">
+                <i class="fas fa-user-shield"></i>
+                <span th:text="#{role.admin}">Administrator</span>
+            </span>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-5">
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="stat-icon primary"><i class="fas fa-cube"></i></div>
+                    <div class="stat-number" th:text="${totalProducts ?: 0}">256</div>
+                    <div class="stat-label" th:text="#{stat.totalProducts}">Total Products</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="stat-icon success"><i class="fas fa-shopping-cart"></i></div>
+                    <div class="stat-number" th:text="${totalOrders ?: 0}">42</div>
+                    <div class="stat-label" th:text="#{stat.totalOrders}">Total Orders</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="stat-icon warning"><i class="fas fa-clock"></i></div>
+                    <div class="stat-number" th:text="${pendingOrders ?: 0}">8</div>
+                    <div class="stat-label" th:text="#{stat.pendingOrders}">Pending Orders</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="stat-icon danger"><i class="fas fa-users"></i></div>
+                    <div class="stat-number" th:text="${totalCustomers ?: 0}">124</div>
+                    <div class="stat-label" th:text="#{stat.totalCustomers}">Total Customers</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="action-card">
+            <h5 class="mb-4" th:text="#{dashboard.quickActions}">
+                <i class="fas fa-lightning-bolt"></i>
+                Quick Actions
+            </h5>
+            <div class="action-grid">
+                <a th:href="@{/management/appliances/new}" class="action-link">
+                    <div class="action-link-card">
+                        <div class="action-link-icon"><i class="fas fa-plus"></i></div>
+                        <div th:text="#{dashboard.addProduct}">Add Product</div>
+                    </div>
+                </a>
+                <a th:href="@{/management/appliances}" class="action-link">
+                    <div class="action-link-card">
+                        <div class="action-link-icon"><i class="fas fa-list"></i></div>
+                        <div th:text="#{dashboard.manageProducts}">Manage Products</div>
+                    </div>
+                </a>
+                <a th:href="@{/management/manufacturers}" class="action-link">
+                    <div class="action-link-card">
+                        <div class="action-link-icon"><i class="fas fa-industry"></i></div>
+                        <div th:text="#{dashboard.manufacturers}">Manufacturers</div>
+                    </div>
+                </a>
+                <a th:href="@{/management/orders}" class="action-link">
+                    <div class="action-link-card">
+                        <div class="action-link-icon"><i class="fas fa-check-circle"></i></div>
+                        <div th:text="#{dashboard.approveOrders}">Approve Orders</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="list-card">
+                    <div class="list-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-receipt"></i>
+                            <span th:text="#{dashboard.recentOrders}">Recent Orders</span>
+                        </h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th th:text="#{table.orderId}">Order ID</th>
+                                    <th th:text="#{table.customer}">Customer</th>
+                                    <th th:text="#{table.total}">Total</th>
+                                    <th th:text="#{table.status}">Status</th>
+                                    <th th:text="#{table.actions}">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="order : ${recentOrders}" th:if="${recentOrders != null}">
+                                    <td><strong>#<span th:text="${order.id}">123</span></strong></td>
+                                    <td th:text="${order.client != null} ? ${order.client.email} : 'N/A'">customer@email.com</td>
+                                    <td th:text="'$' + ${#numbers.formatDecimal(order.amount, 1, 2)}">$299.99</td>
+                                    <td>
+                                        <span class="badge" 
+                                              th:classappend="${order.approved} ? 'badge-approved' : 'badge-pending'"
+                                              th:text="${order.approved} ? '#{status.approved}' : '#{status.pending}'">
+                                            PENDING
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a th:href="@{/management/orders/{id}(id=${order.id})}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr th:if="${recentOrders == null or recentOrders.size() == 0}">
+                                    <td colspan="5" class="text-center text-muted py-4" th:text="#{empty.noData}">
+                                        No data available
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Sidebar -->
+            <div class="col-lg-4">
+                <div class="list-card">
+                    <div class="list-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-history"></i>
+                            <span th:text="#{dashboard.activity}">Activity</span>
+                        </h5>
+                    </div>
+                    <div style="padding: 20px;">
+                        <div style="padding: 15px 0; border-bottom: 1px solid #eee;">
+                            <p class="mb-1" style="font-size: 0.9rem; color: #6c757d;">
+                                <i class="fas fa-cube text-primary"></i>
+                                <span th:text="#{activity.newProduct}">New product added</span>
+                            </p>
+                            <small class="text-muted">2 hours ago</small>
+                        </div>
+                        <div style="padding: 15px 0; border-bottom: 1px solid #eee;">
+                            <p class="mb-1" style="font-size: 0.9rem; color: #6c757d;">
+                                <i class="fas fa-check-circle text-success"></i>
+                                <span th:text="#{activity.orderApproved}">Order approved</span>
+                            </p>
+                            <small class="text-muted">5 hours ago</small>
+                        </div>
+                        <div style="padding: 15px 0;">
+                            <p class="mb-1" style="font-size: 0.9rem; color: #6c757d;">
+                                <i class="fas fa-user text-info"></i>
+                                <span th:text="#{activity.newCustomer}">New customer registered</span>
+                            </p>
+                            <small class="text-muted">1 day ago</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="bg-dark text-light py-4 mt-5">
+    <div class="container text-center">
+        <p th:text="#{footer.copyright}">© 2026 Appliance Store</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

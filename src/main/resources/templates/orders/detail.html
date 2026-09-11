@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{page.orderDetails}">Order Details</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { padding-top: 76px; background-color: #f8f9fa; }
+        .section-title { font-size: 2rem; font-weight: 700; color: #333; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 3px solid #007bff; }
+        .card-custom { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .card-header-custom { background-color: #f8f9fa; border-bottom: 1px solid #ddd; padding: 20px; border-radius: 8px 8px 0 0; }
+        .card-body-custom { padding: 30px; }
+        .order-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 30px; padding-bottom: 30px; border-bottom: 1px solid #eee; }
+        .order-id { font-size: 1.5rem; font-weight: 700; }
+        .status-badge { padding: 8px 12px; border-radius: 4px; font-weight: 600; }
+        .status-pending { background-color: #fff3cd; color: #664d03; }
+        .status-approved { background-color: #d1e7dd; color: #0f5132; }
+        .status-cancelled { background-color: #f8d7da; color: #842029; }
+        .info-row { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #eee; }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { font-weight: 600; color: #333; }
+        .info-value { color: #6c757d; }
+        .items-table { background: white; border-radius: 8px; overflow: hidden; }
+        .table { margin: 0; }
+        .table thead { background-color: #f8f9fa; }
+        .summary-row { display: flex; justify-content: space-between; padding: 12px 0; }
+        .summary-row.total { font-size: 1.2rem; font-weight: 700; color: #007bff; border-top: 2px solid #ddd; padding-top: 15px; }
+        .action-btn { margin-right: 10px; }
+        .timeline { position: relative; padding-left: 30px; }
+        .timeline-item { position: relative; padding-bottom: 20px; margin-bottom: 20px; }
+        .timeline-item:before { content: ''; position: absolute; left: -30px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background-color: #007bff; }
+        .timeline-item:after { content: ''; position: absolute; left: -24px; top: 20px; width: 2px; height: 20px; background-color: #ddd; }
+        .timeline-item:last-child:after { display: none; }
+        .timeline-item small { color: #6c757d; }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" th:href="@{/}"><i class="fas fa-plug"></i> <span th:text="#{app.name}">Appliance Store</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" th:href="@{/management/dashboard}" th:text="#{nav.dashboard}">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/management/orders}" th:text="#{nav.orders}">Orders</a></li>
+                <li class="nav-item">
+                    <form method="post" th:action="@{/logout}" style="display: inline;">
+                        <button type="submit" class="btn btn-outline-light btn-sm"><span th:text="#{btn.logout}">Logout</span></button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="py-4">
+    <div class="container">
+        <!-- Header -->
+        <div class="mb-4">
+            <a th:href="@{/management/orders}" class="text-decoration-none">
+                <i class="fas fa-arrow-left"></i>
+                <span th:text="#{btn.backOrders}">Back to Orders</span>
+            </a>
+        </div>
+
+        <h1 class="section-title" th:text="#{page.orderDetails}">Order Details</h1>
+
+        <div class="row">
+            <!-- Main Order Information -->
+            <div class="col-lg-8">
+                <!-- Order Header -->
+                <div class="card-custom mb-4">
+                    <div class="card-body-custom">
+                        <div class="order-header">
+                            <div>
+                                <p class="text-muted mb-1" th:text="#{order.orderId}">Order ID</p>
+                                <p class="order-id">#<span th:text="${order.id}">12345</span></p>
+                            </div>
+                            <span class="status-badge" 
+                                  th:classappend="${order.approved} ? 'status-approved' : 'status-pending'"
+                                  th:text="${order.approved} ? '#{status.approved}' : '#{status.pending}'">
+                                PENDING
+                            </span>
+                        </div>
+
+                        <!-- Order Details -->
+                        <h5 th:text="#{order.orderInfo}">Order Information</h5>
+                        
+                        <div class="info-row">
+                            <span class="info-label" th:text="#{order.date}">Order Date</span>
+                            <span class="info-value" th:text="${#dates.format(order.id, 'yyyy-MM-dd HH:mm')}">2026-09-11 14:30</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label" th:text="#{order.customer}">Customer</span>
+                            <span class="info-value" th:text="${order.client != null} ? ${order.client.email} : 'N/A'">customer@email.com</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label" th:text="#{order.total}">Total Amount</span>
+                            <span class="info-value" style="font-weight: 700; color: #007bff;"
+                                  th:text="'$' + ${#numbers.formatDecimal(order.amount, 1, 2)}">$299.99</span>
+                        </div>
+
+                        <!-- Order Actions (EMPLOYEE only) -->
+                        <sec:authorize access="hasRole('EMPLOYEE') or hasRole('ADMIN')">
+                            <div th:if="!${order.approved}" class="mt-4 pt-4 border-top">
+                                <form method="post" th:action="@{/orders/approve/{id}(id=${order.id})}" style="display: inline;">
+                                    <button type="submit" class="btn btn-success action-btn">
+                                        <i class="fas fa-check-circle"></i>
+                                        <span th:text="#{btn.approveOrder}">Approve Order</span>
+                                    </button>
+                                </form>
+                                <button type="button" class="btn btn-outline-danger action-btn">
+                                    <i class="fas fa-times-circle"></i>
+                                    <span th:text="#{btn.rejectOrder}">Reject Order</span>
+                                </button>
+                            </div>
+                        </sec:authorize>
+                    </div>
+                </div>
+
+                <!-- Order Items -->
+                <div class="card-custom mb-4">
+                    <div class="card-header-custom">
+                        <h5 class="mb-0" th:text="#{order.items}">Order Items</h5>
+                    </div>
+                    <div class="items-table">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th th:text="#{table.product}">Product</th>
+                                        <th th:text="#{table.quantity}">Quantity</th>
+                                        <th th:text="#{table.price}">Price</th>
+                                        <th th:text="#{table.total}">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="row : ${order.orderRowSet}" th:if="${order.orderRowSet != null}">
+                                        <td th:text="${row.appliance != null} ? ${row.appliance.name} : 'N/A'">Product Name</td>
+                                        <td th:text="${row.quantity}">2</td>
+                                        <td th:text="'$' + ${#numbers.formatDecimal(row.appliance != null ? row.appliance.price : 0, 1, 2)}">$99.99</td>
+                                        <td th:text="'$' + ${#numbers.formatDecimal(row.appliance != null ? row.appliance.price.multiply(row.quantity) : 0, 1, 2)}">$199.98</td>
+                                    </tr>
+                                    <tr th:if="${order.orderRowSet == null or order.orderRowSet.size() == 0}">
+                                        <td colspan="4" class="text-center text-muted py-4" th:text="#{empty.noItems}">No items in this order</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Order Summary -->
+                <div class="card-custom mb-4">
+                    <div class="card-header-custom">
+                        <h5 class="mb-0" th:text="#{order.summary}">Order Summary</h5>
+                    </div>
+                    <div class="card-body-custom">
+                        <div class="summary-row">
+                            <span th:text="#{order.subtotal}">Subtotal</span>
+                            <span th:text="'$' + ${#numbers.formatDecimal(order.amount.multiply(0.926), 1, 2)}">$276.78</span>
+                        </div>
+                        <div class="summary-row">
+                            <span th:text="#{order.tax}">Tax (8%)</span>
+                            <span th:text="'$' + ${#numbers.formatDecimal(order.amount.multiply(0.074), 1, 2)}">$23.21</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span th:text="#{order.total}">Total</span>
+                            <span th:text="'$' + ${#numbers.formatDecimal(order.amount, 1, 2)}">$299.99</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customer Information -->
+                <div class="card-custom mb-4">
+                    <div class="card-header-custom">
+                        <h5 class="mb-0" th:text="#{order.customer}">Customer</h5>
+                    </div>
+                    <div class="card-body-custom">
+                        <div class="info-row">
+                            <span class="info-label" th:text="#{profile.email}">Email</span>
+                        </div>
+                        <p class="info-value" th:text="${order.client != null} ? ${order.client.email} : 'N/A'">customer@email.com</p>
+
+                        <div class="info-row">
+                            <span class="info-label" th:text="#{profile.status}">Status</span>
+                        </div>
+                        <p class="info-value">
+                            <span class="badge bg-success" th:text="#{profile.active}">Active</span>
+                        </p>
+
+                        <a th:href="@{/management/clients}" class="btn btn-outline-primary w-100 mt-3" th:text="#{btn.viewAllCustomers}">
+                            View All Customers
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Status Timeline -->
+                <div class="card-custom">
+                    <div class="card-header-custom">
+                        <h5 class="mb-0" th:text="#{order.timeline}">Status Timeline</h5>
+                    </div>
+                    <div class="card-body-custom">
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <p class="mb-1" th:text="#{timeline.created}">Order Created</p>
+                                <small th:text="${#dates.format(order.id, 'yyyy-MM-dd HH:mm')}">2026-09-11 14:30</small>
+                            </div>
+                            <div class="timeline-item" th:if="${order.approved}">
+                                <p class="mb-1" th:text="#{timeline.approved}">Order Approved</p>
+                                <small>2 hours ago</small>
+                            </div>
+                            <div class="timeline-item" th:unless="${order.approved}">
+                                <p class="mb-1 text-muted" th:text="#{timeline.pending}">Pending Approval</p>
+                                <small class="text-muted">Waiting for employee review</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="bg-dark text-light py-4 mt-5">
+    <div class="container text-center">
+        <p th:text="#{footer.copyright}">© 2026 Appliance Store</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

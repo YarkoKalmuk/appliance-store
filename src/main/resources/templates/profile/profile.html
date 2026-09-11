@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{page.profile}">My Profile</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { padding-top: 76px; }
+        .section-title { font-size: 2rem; font-weight: 700; color: #333; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 3px solid #007bff; }
+        .profile-card { background-color: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        .profile-header { display: flex; align-items: center; gap: 30px; margin-bottom: 30px; padding-bottom: 30px; border-bottom: 1px solid #eee; }
+        .avatar { width: 100px; height: 100px; border-radius: 50%; background-color: #007bff; color: white; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+        .profile-info { flex-grow: 1; }
+        .profile-info h3 { margin-bottom: 5px; }
+        .profile-info p { margin: 5px 0; color: #6c757d; }
+        .info-row { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #eee; }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { font-weight: 600; color: #333; }
+        .badge-custom { padding: 8px 12px; border-radius: 4px; font-size: 0.85rem; font-weight: 600; }
+        .badge-pending { background-color: #fff3cd; color: #664d03; }
+        .badge-approved { background-color: #d1e7dd; color: #0f5132; }
+        .badge-cancelled { background-color: #f8d7da; color: #842029; }
+        .orders-table { background-color: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .empty-orders { text-align: center; padding: 60px 20px; }
+        .empty-orders i { font-size: 4rem; color: #ccc; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" th:href="@{/}"><i class="fas fa-plug"></i> <span th:text="#{app.name}">Appliance Store</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" th:href="@{/appliances}" th:text="#{nav.catalog}">Catalog</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/cart}" th:text="#{nav.cart}">Cart</a></li>
+                <li class="nav-item"><a class="nav-link active" th:href="@{/profile}" th:text="#{nav.profile}">Profile</a></li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{(lang=en)}">EN</a> | <a class="nav-link" th:href="@{(lang=uk)}">UA</a>
+                </li>
+                <li class="nav-item">
+                    <form method="post" th:action="@{/logout}" style="display: inline;">
+                        <button type="submit" class="btn btn-outline-light btn-sm"><span th:text="#{btn.logout}">Logout</span></button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="py-4">
+    <div class="container">
+        <h1 class="section-title" th:text="#{page.profile}">My Profile</h1>
+
+        <!-- Profile Information -->
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="profile-info">
+                    <h3 sec:authentication="name"></h3>
+                    <p>
+                        <span th:text="#{profile.role}">Role:</span>
+                        <sec:authorize access="hasRole('ADMIN')">
+                            <span class="badge bg-danger" th:text="#{role.admin}">Administrator</span>
+                        </sec:authorize>
+                        <sec:authorize access="hasRole('EMPLOYEE')">
+                            <span class="badge bg-warning" th:text="#{role.employee}">Employee</span>
+                        </sec:authorize>
+                        <sec:authorize access="hasRole('CUSTOMER')">
+                            <span class="badge bg-info" th:text="#{role.customer}">Customer</span>
+                        </sec:authorize>
+                    </p>
+                    <p class="mb-0">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span th:text="#{profile.memberSince}">Member since</span>: 2026
+                    </p>
+                </div>
+            </div>
+
+            <h5 class="mb-3" th:text="#{profile.details}">Profile Details</h5>
+            
+            <div class="info-row">
+                <span class="info-label" th:text="#{profile.email}">Email</span>
+                <span sec:authentication="name"></span>
+            </div>
+            <div class="info-row">
+                <span class="info-label" th:text="#{profile.status}">Account Status</span>
+                <span class="badge bg-success" th:text="#{profile.active}">Active</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label" th:text="#{profile.twoFactor}">Two-Factor Auth</span>
+                <span class="badge bg-secondary" th:text="#{profile.disabled}">Disabled</span>
+            </div>
+        </div>
+
+        <!-- Order History -->
+        <div>
+            <h2 class="section-title" th:text="#{profile.orderHistory}">Order History</h2>
+
+            <div th:if="${orders != null and orders.size() > 0}">
+                <div class="orders-table">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th th:text="#{table.orderId}">Order ID</th>
+                                    <th th:text="#{table.date}">Date</th>
+                                    <th th:text="#{table.items}">Items</th>
+                                    <th th:text="#{table.total}">Total</th>
+                                    <th th:text="#{table.status}">Status</th>
+                                    <th th:text="#{table.actions}">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="order : ${orders}">
+                                    <td><strong>#<span th:text="${order.id}">123</span></strong></td>
+                                    <td>
+                                        <i class="fas fa-calendar"></i>
+                                        <span th:text="${#dates.format(order.id, 'yyyy-MM-dd')}">2026-09-11</span>
+                                    </td>
+                                    <td>
+                                        <span th:text="${order.orderRowSet != null} ? ${order.orderRowSet.size()} : 0">3</span>
+                                        <span th:text="#{table.itemCount}">items</span>
+                                    </td>
+                                    <td th:text="'$' + ${#numbers.formatDecimal(order.amount, 1, 2)}">$299.99</td>
+                                    <td>
+                                        <span class="badge-custom" 
+                                              th:classappend="${order.approved} ? 'badge-approved' : 'badge-pending'"
+                                              th:text="${order.approved} ? '#{status.approved}' : '#{status.pending}'">
+                                            PENDING
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a th:href="@{/orders/{id}(id=${order.id})}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                            <span th:text="#{btn.view}">View</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty Orders -->
+            <div th:if="${orders == null or orders.size() == 0}" class="empty-orders">
+                <i class="fas fa-receipt"></i>
+                <h3 th:text="#{empty.noOrders}">No orders yet</h3>
+                <p class="text-muted" th:text="#{empty.startShopping}">Start shopping to place your first order</p>
+                <a th:href="@{/appliances}" class="btn btn-primary mt-3">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span th:text="#{btn.browseCatalog}">Browse Catalog</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Account Settings -->
+        <div class="profile-card mt-5">
+            <h5 class="mb-4" th:text="#{profile.settings}">Account Settings</h5>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <button class="btn btn-outline-primary w-100 mb-3">
+                        <i class="fas fa-key"></i>
+                        <span th:text="#{btn.changePassword}">Change Password</span>
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button class="btn btn-outline-danger w-100 mb-3">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span th:text="#{btn.logout}">Logout All Devices</span>
+                    </button>
+                </div>
+            </div>
+
+            <hr>
+
+            <p class="text-muted small">
+                <i class="fas fa-info-circle"></i>
+                <span th:text="#{profile.deleteInfo}">Contact support to delete your account</span>
+            </p>
+        </div>
+    </div>
+</main>
+
+<footer class="bg-dark text-light py-4 mt-5">
+    <div class="container text-center">
+        <p th:text="#{footer.copyright}">© 2026 Appliance Store</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

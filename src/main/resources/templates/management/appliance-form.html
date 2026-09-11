@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{page.addAppliance}">Add Appliance</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { padding-top: 76px; background-color: #f8f9fa; }
+        .section-title { font-size: 2rem; font-weight: 700; color: #333; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 3px solid #007bff; }
+        .form-card { background-color: white; border-radius: 8px; padding: 40px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .form-section { margin-bottom: 30px; padding-bottom: 30px; border-bottom: 1px solid #eee; }
+        .form-section:last-child { border-bottom: none; padding-bottom: 0; }
+        .form-section-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 20px; color: #333; }
+        .form-group { margin-bottom: 20px; }
+        .form-label { font-weight: 600; color: #333; margin-bottom: 8px; }
+        .form-control, .form-select { border-radius: 6px; border: 1px solid #ddd; padding: 10px 12px; }
+        .form-control:focus, .form-select:focus { border-color: #007bff; box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25); }
+        .invalid-feedback { display: block; color: #dc3545; font-size: 0.875rem; margin-top: 5px; }
+        .form-error { background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 6px; padding: 12px; margin-bottom: 20px; }
+        .form-error .alert { margin: 0; }
+        .btn-submit { padding: 12px 40px; font-weight: 600; border-radius: 6px; }
+        .form-hint { font-size: 0.85rem; color: #6c757d; margin-top: 5px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" th:href="@{/}"><i class="fas fa-plug"></i> <span th:text="#{app.name}">Appliance Store</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" th:href="@{/management/dashboard}" th:text="#{nav.dashboard}">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link active" th:href="@{/management/appliances}" th:text="#{nav.products}">Products</a></li>
+                <li class="nav-item">
+                    <form method="post" th:action="@{/logout}" style="display: inline;">
+                        <button type="submit" class="btn btn-outline-light btn-sm"><span th:text="#{btn.logout}">Logout</span></button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="py-4">
+    <div class="container">
+        <h1 class="section-title" th:text="#{page.addAppliance}">Add New Appliance</h1>
+
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/management/dashboard}"><i class="fas fa-tachometer-alt"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a></li>
+                <li class="breadcrumb-item"><a th:href="@{/management/appliances}"><i class="fas fa-cube"></i> <span th:text="#{nav.products}">Products</span></a></li>
+                <li class="breadcrumb-item active" th:text="#{page.addAppliance}">Add Appliance</li>
+            </ol>
+        </nav>
+
+        <div class="form-card">
+            <!-- Form Errors -->
+            <div th:if="${#fields.hasErrors('*')}" class="form-error">
+                <div class="alert alert-danger mb-0">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <strong th:text="#{form.error}">Please fix the errors below</strong>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <form method="post" th:action="@{/management/appliances}" th:object="${appliance}" class="needs-validation">
+                <!-- Basic Information -->
+                <div class="form-section">
+                    <h5 class="form-section-title">
+                        <i class="fas fa-info-circle"></i>
+                        <span th:text="#{form.basicInfo}">Basic Information</span>
+                    </h5>
+
+                    <div class="form-grid">
+                        <!-- Name -->
+                        <div class="form-group">
+                            <label for="name" class="form-label" th:text="#{product.name}">Product Name</label>
+                            <input type="text" class="form-control" id="name" th:field="*{name}" required
+                                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}"
+                                 th:errors="*{name}">Error message</div>
+                            <p class="form-hint" th:text="#{hint.productName}">Enter the product name</p>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="form-group">
+                            <label for="category" class="form-label" th:text="#{product.category}">Category</label>
+                            <select class="form-select" id="category" th:field="*{category}" required
+                                    th:classappend="${#fields.hasErrors('category')} ? 'is-invalid' : ''">
+                                <option value="" th:text="#{select.category}">Select a category...</option>
+                                <option value="KITCHEN" th:text="#{category.kitchen}">Kitchen</option>
+                                <option value="LAUNDRY" th:text="#{category.laundry}">Laundry</option>
+                                <option value="CLIMATE" th:text="#{category.climate}">Climate</option>
+                            </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('category')}"
+                                 th:errors="*{category}">Error message</div>
+                        </div>
+
+                        <!-- Price -->
+                        <div class="form-group">
+                            <label for="price" class="form-label" th:text="#{product.price}">Price ($)</label>
+                            <input type="number" class="form-control" id="price" th:field="*{price}" 
+                                   step="0.01" min="0" required
+                                   th:classappend="${#fields.hasErrors('price')} ? 'is-invalid' : ''">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('price')}"
+                                 th:errors="*{price}">Error message</div>
+                            <p class="form-hint" th:text="#{hint.price}">Enter the product price</p>
+                        </div>
+
+                        <!-- Power -->
+                        <div class="form-group">
+                            <label for="power" class="form-label" th:text="#{product.power}">Power (W)</label>
+                            <input type="number" class="form-control" id="power" th:field="*{power}" 
+                                   min="0" required
+                                   th:classappend="${#fields.hasErrors('power')} ? 'is-invalid' : ''">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('power')}"
+                                 th:errors="*{power}">Error message</div>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label for="description" class="form-label" th:text="#{product.description}">Description</label>
+                        <textarea class="form-control" id="description" th:field="*{description}" rows="4"
+                                  th:classappend="${#fields.hasErrors('description')} ? 'is-invalid' : ''"></textarea>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}"
+                             th:errors="*{description}">Error message</div>
+                        <p class="form-hint" th:text="#{hint.description}">Describe the product features</p>
+                    </div>
+                </div>
+
+                <!-- Advanced Settings -->
+                <div class="form-section">
+                    <h5 class="form-section-title">
+                        <i class="fas fa-cog"></i>
+                        <span th:text="#{form.advancedSettings}">Advanced Settings</span>
+                    </h5>
+
+                    <div class="form-grid">
+                        <!-- Power Type -->
+                        <div class="form-group">
+                            <label for="powerType" class="form-label" th:text="#{product.powerType}">Power Type</label>
+                            <select class="form-select" id="powerType" th:field="*{powerType}"
+                                    th:classappend="${#fields.hasErrors('powerType')} ? 'is-invalid' : ''">
+                                <option value="" th:text="#{select.powerType}">Select power type...</option>
+                                <option value="AC" th:text="#{powerType.ac}">AC</option>
+                                <option value="DC" th:text="#{powerType.dc}">DC</option>
+                            </select>
+                        </div>
+
+                        <!-- Manufacturer -->
+                        <div class="form-group">
+                            <label for="manufacturer" class="form-label" th:text="#{product.manufacturer}">Manufacturer</label>
+                            <select class="form-select" id="manufacturer" th:field="*{manufacturer}"
+                                    th:classappend="${#fields.hasErrors('manufacturer')} ? 'is-invalid' : ''">
+                                <option value="" th:text="#{select.manufacturer}">Select a manufacturer...</option>
+                                <option th:each="mfg : ${manufacturers}" th:value="${mfg.id}" th:text="${mfg.name}">
+                                    Samsung
+                                </option>
+                            </select>
+                            <p class="form-hint" th:text="#{hint.manufacturer}">Select the product manufacturer</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="mt-4 d-flex gap-3 justify-content-between">
+                    <a th:href="@{/management/appliances}" class="btn btn-outline-secondary btn-submit">
+                        <i class="fas fa-times"></i>
+                        <span th:text="#{btn.cancel}">Cancel</span>
+                    </a>
+                    <button type="submit" class="btn btn-primary btn-submit">
+                        <i class="fas fa-save"></i>
+                        <span th:text="#{btn.saveProduct}">Save Product</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer class="bg-dark text-light py-4 mt-5">
+    <div class="container text-center">
+        <p th:text="#{footer.copyright}">© 2026 Appliance Store</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Bootstrap form validation
+    (function() {
+        'use strict';
+        const forms = document.querySelectorAll('.needs-validation');
+        Array.from(forms).forEach(form => {
+            form.addEventListener('submit', event => {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{page.cart}">Shopping Cart</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { padding-top: 76px; }
+        .section-title { font-size: 2rem; font-weight: 700; color: #333; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 3px solid #007bff; }
+        .cart-table { background-color: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .cart-item-image { width: 80px; height: 80px; background-color: #f8f9fa; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: 2rem; color: #ccc; }
+        .cart-summary { background-color: white; border-radius: 8px; padding: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .summary-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eee; }
+        .summary-row.total { font-size: 1.3rem; font-weight: 700; border-bottom: none; padding-top: 15px; color: #007bff; }
+        .empty-cart { text-align: center; padding: 60px 20px; }
+        .empty-cart i { font-size: 4rem; color: #ccc; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" th:href="@{/}"><i class="fas fa-plug"></i> <span th:text="#{app.name}">Appliance Store</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" th:href="@{/appliances}" th:text="#{nav.catalog}">Catalog</a></li>
+                <li class="nav-item"><a class="nav-link active" th:href="@{/cart}" th:text="#{nav.cart}">Cart</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/profile}" th:text="#{nav.profile}">Profile</a></li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{(lang=en)}">EN</a> | <a class="nav-link" th:href="@{(lang=uk)}">UA</a>
+                </li>
+                <li class="nav-item">
+                    <form method="post" th:action="@{/logout}" style="display: inline;">
+                        <button type="submit" class="btn btn-outline-light btn-sm"><span th:text="#{btn.logout}">Logout</span></button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="py-4">
+    <div class="container">
+        <h1 class="section-title" th:text="#{page.cart}">Shopping Cart</h1>
+
+        <div class="row">
+            <!-- Cart Items -->
+            <div class="col-lg-8">
+                <div th:if="${cartItems != null and cartItems.size() > 0}">
+                    <div class="cart-table">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th th:text="#{table.product}">Product</th>
+                                        <th th:text="#{table.price}">Price</th>
+                                        <th th:text="#{table.quantity}">Quantity</th>
+                                        <th th:text="#{table.total}">Total</th>
+                                        <th th:text="#{table.actions}">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${cartItems.entrySet()}">
+                                        <td>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="cart-item-image"><i class="fas fa-microwave"></i></div>
+                                                <div>
+                                                    <strong th:text="${item.value.applianceName}">Product Name</strong>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td th:text="'$' + ${#numbers.formatDecimal(item.value.price, 1, 2)}">$99.99</td>
+                                        <td>
+                                            <form method="post" th:action="@{/cart/update}" class="d-flex gap-2" style="width: 100px;">
+                                                <input type="hidden" name="applianceId" th:value="${item.key}">
+                                                <input type="number" name="quantity" min="1" max="999" class="form-control form-control-sm"
+                                                       th:value="${item.value.quantity}" onchange="this.form.submit()">
+                                            </form>
+                                        </td>
+                                        <td th:text="'$' + ${#numbers.formatDecimal(item.value.price.multiply(item.value.quantity), 1, 2)}">$99.99</td>
+                                        <td>
+                                            <form method="post" th:action="@{/cart/remove}" style="display: inline;">
+                                                <input type="hidden" name="applianceId" th:value="${item.key}">
+                                                <button type="submit" class="btn btn-sm btn-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-4 d-flex gap-2">
+                        <a th:href="@{/appliances}" class="btn btn-outline-primary">
+                            <i class="fas fa-shopping-bag"></i>
+                            <span th:text="#{btn.continueShopping}">Continue Shopping</span>
+                        </a>
+                        <form method="post" th:action="@{/cart/clear}" style="display: inline;">
+                            <button type="submit" class="btn btn-outline-danger">
+                                <i class="fas fa-trash"></i>
+                                <span th:text="#{btn.clearCart}">Clear Cart</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Empty Cart -->
+                <div th:if="${cartItems == null or cartItems.size() == 0}" class="empty-cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h3 th:text="#{empty.cartEmpty}">Your cart is empty</h3>
+                    <p class="text-muted" th:text="#{empty.startShopping}">Start adding products to your cart</p>
+                    <a th:href="@{/appliances}" class="btn btn-primary mt-3">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span th:text="#{btn.browseCatalog}">Browse Catalog</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-4" th:if="${cartItems != null and cartItems.size() > 0}">
+                <div class="cart-summary">
+                    <h5 class="mb-4" th:text="#{cart.orderSummary}">Order Summary</h5>
+
+                    <!-- Subtotal -->
+                    <div class="summary-row">
+                        <span th:text="#{cart.subtotal}">Subtotal</span>
+                        <span th:text="'$' + ${#numbers.formatDecimal(total, 1, 2)}">$999.99</span>
+                    </div>
+
+                    <!-- Shipping -->
+                    <div class="summary-row">
+                        <span th:text="#{cart.shipping}">Shipping</span>
+                        <span class="text-success" th:text="#{cart.free}">Free</span>
+                    </div>
+
+                    <!-- Tax -->
+                    <div class="summary-row">
+                        <span th:text="#{cart.tax}">Tax</span>
+                        <span th:text="'$' + ${#numbers.formatDecimal(total.multiply(0.08), 1, 2)}">$80.00</span>
+                    </div>
+
+                    <!-- Total -->
+                    <div class="summary-row total">
+                        <span th:text="#{cart.total}">Total</span>
+                        <span th:text="'$' + ${#numbers.formatDecimal(total.multiply(1.08), 1, 2)}">$1,079.99</span>
+                    </div>
+
+                    <!-- Checkout Button -->
+                    <form method="post" th:action="@{/checkout/place-order}" class="mt-4">
+                        <input type="hidden" name="clientId" value="1">
+                        <button type="submit" class="btn btn-primary w-100 btn-lg">
+                            <i class="fas fa-credit-card"></i>
+                            <span th:text="#{btn.checkout}">Proceed to Checkout</span>
+                        </button>
+                    </form>
+
+                    <!-- Promo Code -->
+                    <div class="mt-4">
+                        <input type="text" class="form-control" placeholder="Promo code" th:placeholder="#{cart.promoCode}">
+                        <button type="button" class="btn btn-outline-primary w-100 mt-2" th:text="#{btn.apply}">Apply</button>
+                    </div>
+
+                    <!-- Security Info -->
+                    <div class="mt-4 text-center small text-muted">
+                        <p>
+                            <i class="fas fa-lock"></i>
+                            <span th:text="#{cart.secureCheckout}">Secure checkout powered by Stripe</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="bg-dark text-light py-4 mt-5">
+    <div class="container text-center">
+        <p th:text="#{footer.copyright}">© 2026 Appliance Store</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
