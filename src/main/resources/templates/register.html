@@ -65,6 +65,16 @@
         .login-btn:hover {
             background-color: #0056b3;
         }
+        .alert {
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
         .register-link {
             text-align: center;
             margin-top: 20px;
@@ -82,6 +92,10 @@
 <body>
     <div class="login-container">
         <h2 th:text="#{client.btn.new}">Create account</h2>
+
+        <div th:if="${registrationError}" class="alert alert-danger" th:text="${registrationError}">
+            Registration failed.
+        </div>
 
         <form th:action="@{/register}" th:object="${client}" method="post">
             <div class="form-group">

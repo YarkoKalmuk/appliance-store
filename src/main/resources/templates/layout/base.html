@@ -60,6 +60,36 @@
             border-bottom: 2px solid white;
             padding-bottom: 8px;
         }
+
+        .navbar-nav {
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .nav-inline-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: nowrap;
+        }
+
+        .nav-lang-switcher {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            white-space: nowrap;
+        }
+
+        .nav-lang-switcher .nav-link {
+            padding-inline: 0.25rem;
+        }
+
+        .nav-auth-buttons {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
         
         .cart-badge {
             background-color: #dc3545;
@@ -181,96 +211,7 @@
 </head>
 <body>
 
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
-        <div class="container-fluid">
-            <!-- Brand -->
-            <a class="navbar-brand" th:href="@{/}">
-                <i class="fas fa-plug"></i>
-                <span th:text="#{app.name}">Appliance Store</span>
-            </a>
-            
-            <!-- Toggler for mobile -->
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            
-            <!-- Navigation Links -->
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto align-items-center">
-                    <!-- Catalog -->
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/appliances}" th:text="#{nav.catalog}">Catalog</a>
-                    </li>
-                    
-                    <!-- Cart (Authenticated) -->
-                    <li class="nav-item" sec:authorize="isAuthenticated()">
-                        <a class="nav-link" th:href="@{/cart}">
-                            <i class="fas fa-shopping-cart"></i>
-                            <span th:text="#{nav.cart}">Cart</span>
-                            <span class="cart-badge">0</span>
-                        </a>
-                    </li>
-                    
-                    <!-- Profile (Authenticated) -->
-                    <li class="nav-item" sec:authorize="isAuthenticated()">
-                        <a class="nav-link" th:href="@{/profile}" th:text="#{nav.profile}">Profile</a>
-                    </li>
-                    
-                    <!-- Admin Panel (Admin/Employee) -->
-                    <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'EMPLOYEE')">
-                        <a class="nav-link" th:href="@{/management/dashboard}" th:text="#{nav.admin}">Admin</a>
-                    </li>
-                    
-                    <!-- Language Switcher -->
-                    <li class="nav-item dropdown ms-2">
-                        <button class="btn btn-sm lang-dropdown dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                            <i class="fas fa-globe"></i> <span id="current-lang">EN</span>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end lang-dropdown-menu">
-                            <li>
-                                <a class="dropdown-item" th:href="@{/lang(lang=en)}" th:classappend="${#locale.language} == 'en' ? 'active' : ''">
-                                    <i class="fas fa-check"></i> English
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" th:href="@{/lang(lang=uk)}" th:classappend="${#locale.language} == 'uk' ? 'active' : ''">
-                                    <i class="fas fa-check"></i> Українська
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-                    
-                    <!-- Auth Buttons -->
-                    <li class="nav-item ms-2">
-                        <sec:authorize access="!isAuthenticated()">
-                            <div class="d-flex gap-2">
-                                <a class="btn btn-outline-light btn-sm" th:href="@{/login}">
-                                    <i class="fas fa-sign-in-alt"></i>
-                                    <span th:text="#{btn.login}">Login</span>
-                                </a>
-                                <a class="btn btn-light btn-sm" th:href="@{/register}">
-                                    <span th:text="#{nav.register}">Register</span>
-                                </a>
-                            </div>
-                        </sec:authorize>
-                        <sec:authorize access="isAuthenticated()">
-                            <span class="text-white me-2">
-                                <i class="fas fa-user"></i>
-                                <span sec:authentication="name"></span>
-                            </span>
-                            <form method="post" th:action="@{/logout}" style="display: inline;">
-                                <button type="submit" class="btn btn-outline-light btn-sm">
-                                    <i class="fas fa-sign-out-alt"></i>
-                                    <span th:text="#{btn.logout}">Logout</span>
-                                </button>
-                            </form>
-                        </sec:authorize>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
+    <div th:replace="~{fragments/header :: appHeader}"></div>
 
     <!-- Main Content -->
     <main class="py-4">

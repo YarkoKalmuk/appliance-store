@@ -6,8 +6,9 @@ import com.epam.rd.autocode.assessment.appliances.exception.DuplicateEmailExcept
 import com.epam.rd.autocode.assessment.appliances.model.Client;
 import com.epam.rd.autocode.assessment.appliances.repository.ClientRepository;
 import com.epam.rd.autocode.assessment.appliances.service.ClientService;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -15,18 +16,25 @@ import java.util.Optional;
 public class ClientServiceImpl implements ClientService {
     
     private final ClientRepository clientRepository;
-    private final ModelMapper modelMapper;
+    private final PasswordEncoder passwordEncoder;
     
-    public ClientServiceImpl(ClientRepository clientRepository, ModelMapper modelMapper) {
+    public ClientServiceImpl(ClientRepository clientRepository, PasswordEncoder passwordEncoder) {
         this.clientRepository = clientRepository;
-        this.modelMapper = modelMapper;
+        this.passwordEncoder = passwordEncoder;
     }
     
     @Override
     public Client registerClient(Client client) {
         validateClient(client);
-        if (emailExists(client.getEmail())) {
-            throw new DuplicateEmailException(client.getEmail());
+        String email = client.getEmail().trim();
+        if (emailExists(email)) {
+            throw new DuplicateEmailException(email);
+        }
+        client.setName(client.getName().trim());
+        client.setEmail(email);
+        client.setPassword(passwordEncoder.encode(client.getPassword().trim()));
+        if (client.getCard() != null) {
+            client.setCard(client.getCard().trim());
         }
         return clientRepository.save(client);
     }
@@ -53,16 +61,17 @@ public class ClientServiceImpl implements ClientService {
             client.setName(clientUpdates.getName());
         }
         if (clientUpdates.getEmail() != null && !clientUpdates.getEmail().trim().isEmpty()) {
-            if (!client.getEmail().equals(clientUpdates.getEmail()) && emailExists(clientUpdates.getEmail())) {
-                throw new DuplicateEmailException(clientUpdates.getEmail());
+            String updatedEmail = clientUpdates.getEmail().trim();
+            if (!client.getEmail().equals(updatedEmail) && emailExists(updatedEmail)) {
+                throw new DuplicateEmailException(updatedEmail);
             }
-            client.setEmail(clientUpdates.getEmail());
+            client.setEmail(updatedEmail);
         }
         if (clientUpdates.getPassword() != null && !clientUpdates.getPassword().trim().isEmpty()) {
-            client.setPassword(clientUpdates.getPassword());
+            client.setPassword(passwordEncoder.encode(clientUpdates.getPassword().trim()));
         }
         if (clientUpdates.getCard() != null && !clientUpdates.getCard().trim().isEmpty()) {
-            client.setCard(clientUpdates.getCard());
+            client.setCard(clientUpdates.getCard().trim());
         }
         return clientRepository.save(client);
     }
@@ -78,34 +87,38 @@ public class ClientServiceImpl implements ClientService {
     @Override
     public Optional<Client> authenticateClient(String email, String password) {
         if (email == null || email.trim().isEmpty() || password == null || password.trim().isEmpty()) {
-            throw new IllegalArgumentException("Email and password cannot be empty");
+            throw new IllegalArgumentException("validation.required");
         }
-        return clientRepository.findByEmailAndPassword(email, password);
+        return clientRepository.findByEmail(email.trim())
+                .filter(client -> passwordEncoder.matches(password.trim(), client.getPassword()));
     }
     
     @Override
     public boolean emailExists(String email) {
         if (email == null || email.trim().isEmpty()) {
-            throw new IllegalArgumentException("Email cannot be empty");
+            throw new IllegalArgumentException("validation.required");
         }
-        return clientRepository.findByEmail(email).isPresent();
+        return clientRepository.findByEmail(email.trim()).isPresent();
     }
     
     private void validateClient(Client client) {
         if (client == null) {
-            throw new IllegalArgumentException("Client cannot be null");
+            throw new IllegalArgumentException("validation.required");
         }
         if (client.getName() == null || client.getName().trim().isEmpty()) {
-            throw new IllegalArgumentException("Client name cannot be empty");
+            throw new IllegalArgumentException("user.name.is.mandatory");
         }
         if (client.getEmail() == null || client.getEmail().trim().isEmpty()) {
-            throw new IllegalArgumentException("Client email cannot be empty");
+            throw new IllegalArgumentException("user.email.is.blank");
         }
         if (!isValidEmail(client.getEmail())) {
-            throw new IllegalArgumentException("Invalid email format");
+            throw new IllegalArgumentException("user.email.is.correctly");
         }
         if (client.getPassword() == null || client.getPassword().trim().isEmpty()) {
-            throw new IllegalArgumentException("Client password cannot be empty");
+            throw new IllegalArgumentException("validation.required");
+        }
+        if (client.getPassword().trim().length() < 8) {
+            throw new IllegalArgumentException("user.password.is.correctly");
         }
     }
     

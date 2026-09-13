@@ -17,49 +17,15 @@
         .product-price { font-size: 1.5rem; font-weight: 700; color: #007bff; margin-bottom: 15px; }
         .product-specs { font-size: 0.85rem; color: #6c757d; margin-bottom: 15px; padding: 8px 0; border-top: 1px solid #eee; }
         .section-title { font-size: 2rem; font-weight: 700; color: #333; margin: 1.5rem 0 30px; padding-bottom: 15px; border-bottom: 3px solid #007bff; }
-        .lang-switcher { display: flex; align-items: center; gap: 0.5rem; }
-        .lang-switcher .nav-link { padding: 0.5rem 0.25rem; }
+        .navbar-nav { align-items: center; gap: 0.25rem; }
+        .nav-lang-switcher { display: flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+        .nav-lang-switcher .nav-link { padding: 0.5rem 0.25rem; }
+        .nav-auth-buttons { display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
     </style>
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
-    <div class="container-fluid">
-        <a class="navbar-brand" th:href="@{/}"><i class="fas fa-plug"></i> <span th:text="#{app.name}">Appliance Store</span></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto align-items-center">
-                <li class="nav-item"><a class="nav-link" th:href="@{/appliances}" th:text="#{nav.catalog}">Catalog</a></li>
-                <li class="nav-item" sec:authorize="isAuthenticated()">
-                    <a class="nav-link" th:href="@{/cart}"><i class="fas fa-shopping-cart"></i> <span th:text="#{nav.cart}">Cart</span></a>
-                </li>
-                <li class="nav-item" sec:authorize="isAuthenticated()">
-                    <a class="nav-link" th:href="@{/profile}" th:text="#{nav.profile}">Profile</a>
-                </li>
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'EMPLOYEE')">
-                    <a class="nav-link" th:href="@{/management/dashboard}" th:text="#{nav.admin}">Admin</a>
-                </li>
-                <li class="nav-item lang-switcher">
-                    <a class="nav-link" th:href="@{/lang(lang=en)}">EN</a>
-                    <span class="text-light-emphasis">|</span>
-                    <a class="nav-link" th:href="@{/lang(lang=uk)}">UA</a>
-                </li>
-                <li class="nav-item">
-                    <sec:authorize access="!isAuthenticated()">
-                        <a class="btn btn-outline-light btn-sm" th:href="@{/login}"><span th:text="#{btn.login}">Login</span></a>
-                    </sec:authorize>
-                    <sec:authorize access="isAuthenticated()">
-                        <form method="post" th:action="@{/logout}" style="display: inline;">
-                            <button type="submit" class="btn btn-outline-light btn-sm"><span th:text="#{btn.logout}">Logout</span></button>
-                        </form>
-                    </sec:authorize>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
+<div th:replace="~{fragments/header :: appHeader}"></div>
 
 <main class="py-4">
     <div class="container">

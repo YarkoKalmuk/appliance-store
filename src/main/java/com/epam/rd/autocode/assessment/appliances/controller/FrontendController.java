@@ -2,11 +2,14 @@ package com.epam.rd.autocode.assessment.appliances.controller;
 
 import com.epam.rd.autocode.assessment.appliances.model.*;
 import com.epam.rd.autocode.assessment.appliances.service.*;
+import com.epam.rd.autocode.assessment.appliances.exception.DuplicateEmailException;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Locale;
 
 @Controller
 public class FrontendController {
@@ -15,18 +18,21 @@ public class FrontendController {
     private final ClientService clientService;
     private final OrderService orderService;
     private final ManufacturerService manufacturerService;
+    private final MessageSource messageSource;
     private static final int PAGE_SIZE = 12;
 
     public FrontendController(
             ApplianceService applianceService,
             ClientService clientService,
             OrderService orderService,
-            ManufacturerService manufacturerService
+            ManufacturerService manufacturerService,
+            MessageSource messageSource
     ) {
         this.applianceService = applianceService;
         this.clientService = clientService;
         this.orderService = orderService;
         this.manufacturerService = manufacturerService;
+        this.messageSource = messageSource;
     }
 
     @GetMapping({"/", "/index"})
@@ -43,9 +49,19 @@ public class FrontendController {
     }
 
     @PostMapping("/register")
-    public String register(@ModelAttribute Client client) {
-        clientService.registerClient(client);
-        return "redirect:/login?success";
+    public String register(@ModelAttribute("client") Client client, Model model, Locale locale) {
+        try {
+            clientService.registerClient(client);
+            return "redirect:/login?success";
+        } catch (DuplicateEmailException ex) {
+            model.addAttribute("registrationError",
+                    messageSource.getMessage("client.email.exists", null, locale));
+        } catch (IllegalArgumentException ex) {
+            model.addAttribute("registrationError",
+                    messageSource.getMessage(ex.getMessage(), null, ex.getMessage(), locale));
+        }
+        model.addAttribute("client", client);
+        return "register";
     }
 
     @GetMapping("/login")

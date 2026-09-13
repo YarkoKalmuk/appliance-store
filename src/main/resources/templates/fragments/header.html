@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<th:block th:fragment="appHeader">
+    <style>
+        body {
+            padding-top: 76px;
+        }
+    </style>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-semibold" th:href="@{/}" th:text="#{app.name}">Appliance Store</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#appHeaderNav"
+                    aria-controls="appHeaderNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="appHeaderNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/}" th:text="#{nav.home}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/appliances}" th:text="#{nav.catalog}">Catalog</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/cart}" th:text="#{nav.cart}">Cart</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/profile}" th:text="#{nav.profile}">Profile</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/orders}" th:text="#{nav.orders}">Orders</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'EMPLOYEE')">
+                        <a class="nav-link" th:href="@{/management/dashboard}" th:text="#{nav.admin}">Admin Panel</a>
+                    </li>
+                    <li class="nav-item ms-lg-2">
+                        <div class="d-flex align-items-center flex-nowrap gap-1">
+                            <a class="nav-link px-1" th:href="@{/lang(lang=en)}">EN</a>
+                            <span class="text-light-emphasis">|</span>
+                            <a class="nav-link px-1" th:href="@{/lang(lang=uk)}">UA</a>
+                        </div>
+                    </li>
+                    <li class="nav-item ms-lg-2" sec:authorize="isAnonymous()">
+                        <div class="d-flex flex-wrap flex-lg-nowrap gap-2">
+                            <a class="btn btn-outline-light btn-sm" th:href="@{/login}">
+                                <span th:text="#{btn.login}">Login</span>
+                            </a>
+                            <a class="btn btn-light btn-sm" th:href="@{/register}">
+                                <span th:text="#{nav.register}">Register</span>
+                            </a>
+                        </div>
+                    </li>
+                    <li class="nav-item ms-lg-2" sec:authorize="isAuthenticated()">
+                        <form method="post" th:action="@{/logout}" class="mb-0">
+                            <button type="submit" class="btn btn-outline-light btn-sm">
+                                <span th:text="#{btn.logout}">Logout</span>
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</th:block>
+</body>
+</html>

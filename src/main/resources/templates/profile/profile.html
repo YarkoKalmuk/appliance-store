@@ -31,32 +31,7 @@
 </head>
 <body>
 
-<!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
-    <div class="container-fluid">
-        <a class="navbar-brand" th:href="@{/}"><i class="fas fa-plug"></i> <span th:text="#{app.name}">Appliance Store</span></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link" th:href="@{/appliances}" th:text="#{nav.catalog}">Catalog</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/cart}" th:text="#{nav.cart}">Cart</a></li>
-                <li class="nav-item"><a class="nav-link active" th:href="@{/profile}" th:text="#{nav.profile}">Profile</a></li>
-                <li class="nav-item d-flex align-items-center gap-2">
-                    <a class="nav-link" th:href="@{/lang(lang=en)}">EN</a>
-                    <span class="text-light-emphasis">|</span>
-                    <a class="nav-link" th:href="@{/lang(lang=uk)}">UA</a>
-                </li>
-                <li class="nav-item">
-                    <form method="post" th:action="@{/logout}" style="display: inline;">
-                        <button type="submit" class="btn btn-outline-light btn-sm"><span th:text="#{btn.logout}">Logout</span></button>
-                    </form>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
+<div th:replace="~{fragments/header :: appHeader}"></div>
 
 <main class="py-4">
     <div class="container">
