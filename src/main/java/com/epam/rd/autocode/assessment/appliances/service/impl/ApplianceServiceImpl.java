@@ -104,18 +104,22 @@ public class ApplianceServiceImpl implements ApplianceService {
     
     @Override
     public List<Appliance> searchAppliances(String keyword) {
-        return applianceRepository.searchByKeyword(keyword);
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return applianceRepository.findAll();
+        }
+        return applianceRepository.searchByKeyword(keyword.trim());
     }
-    
+
     @Override
     public List<Appliance> searchAppliancesWithPagination(String keyword, int offset, int limit) {
-        if (keyword == null || keyword.trim().isEmpty()) {
-            throw new IllegalArgumentException("Keyword cannot be empty");
-        }
         if (offset < 0 || limit <= 0) {
             throw new IllegalArgumentException("Offset must be >= 0 and limit must be > 0");
         }
-        return applianceRepository.searchByKeyword(keyword).stream()
+        String normalizedKeyword = keyword == null ? "" : keyword.trim();
+        List<Appliance> results = normalizedKeyword.isEmpty()
+                ? applianceRepository.findAll()
+                : applianceRepository.searchByKeyword(normalizedKeyword);
+        return results.stream()
                 .skip(offset)
                 .limit(limit)
                 .toList();

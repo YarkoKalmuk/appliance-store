@@ -24,6 +24,6 @@ public interface ApplianceRepository extends JpaRepository<Appliance, Long> {
     @Query("SELECT a FROM Appliance a WHERE a.power >= :power ORDER BY a.power DESC")
     List<Appliance> findByMinimumPower(@Param("power") Integer power);
 
-    @Query("SELECT a FROM Appliance a WHERE LOWER(a.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(a.description) LIKE LOWER(CONCAT('%', :keyword, '%'))")
+    @Query("SELECT a FROM Appliance a WHERE (:keyword IS NULL OR :keyword = '') OR LOWER(a.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(a.description) LIKE LOWER(CONCAT('%', :keyword, '%'))")
     List<Appliance> searchByKeyword(@Param("keyword") String keyword);
 }

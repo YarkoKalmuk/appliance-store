@@ -29,7 +29,7 @@ public class FrontendController {
         this.manufacturerService = manufacturerService;
     }
 
-    @GetMapping("/")
+    @GetMapping({"/", "/index"})
     public String home(Model model) {
         model.addAttribute("featuredAppliances", applianceService.getAllAppliances().stream().limit(6).toList());
         model.addAttribute("manufacturers", manufacturerService.getAllManufacturers());
@@ -39,7 +39,7 @@ public class FrontendController {
     @GetMapping("/register")
     public String registerPage(Model model) {
         model.addAttribute("client", new Client());
-        return "client/newClient";
+        return "register";
     }
 
     @PostMapping("/register")
@@ -65,9 +65,10 @@ public class FrontendController {
     ) {
         int offset = page * PAGE_SIZE;
         List<Appliance> filteredAppliances;
+        String trimmedKeyword = keyword == null ? null : keyword.trim();
 
-        if (keyword != null && !keyword.isEmpty()) {
-            filteredAppliances = applianceService.searchAppliances(keyword);
+        if (trimmedKeyword != null && !trimmedKeyword.isEmpty()) {
+            filteredAppliances = applianceService.searchAppliances(trimmedKeyword);
         } else if (category != null && !category.isEmpty()) {
             filteredAppliances = applianceService.getAppliancesByCategory(Category.valueOf(category.toUpperCase()));
         } else if (manufacturer != null) {
@@ -76,15 +77,23 @@ public class FrontendController {
             filteredAppliances = applianceService.getAllAppliances();
         }
 
-        // Apply sorting
         if (sortBy != null && !sortBy.isEmpty()) {
-            filteredAppliances = applianceService.getAppliancesSorted(sortBy, sortDirection);
+            filteredAppliances = filteredAppliances.stream()
+                    .sorted((a1, a2) -> {
+                        int comparison;
+                        switch (sortBy.toLowerCase()) {
+                            case "name" -> comparison = a1.getName().compareToIgnoreCase(a2.getName());
+                            case "price" -> comparison = a1.getPrice().compareTo(a2.getPrice());
+                            case "power" -> comparison = Integer.compare(a1.getPower(), a2.getPower());
+                            default -> comparison = 0;
+                        }
+                        return "desc".equalsIgnoreCase(sortDirection) ? -comparison : comparison;
+                    })
+                    .toList();
         }
 
-        // Calculate total pages
         int totalPages = (int) Math.ceil((double) filteredAppliances.size() / PAGE_SIZE);
 
-        // Apply pagination
         List<Appliance> pageAppliances = filteredAppliances.stream()
                 .skip(offset)
                 .limit(PAGE_SIZE)
@@ -95,7 +104,7 @@ public class FrontendController {
         model.addAttribute("totalPages", totalPages);
         model.addAttribute("sortBy", sortBy);
         model.addAttribute("sortDirection", sortDirection);
-        model.addAttribute("keyword", keyword);
+        model.addAttribute("keyword", trimmedKeyword);
         model.addAttribute("categories", Category.values());
         model.addAttribute("manufacturers", manufacturerService.getAllManufacturers());
         return "appliance/appliances";
@@ -107,8 +116,11 @@ public class FrontendController {
             @RequestParam(defaultValue = "0") int page,
             Model model
     ) {
+        String trimmedKeyword = keyword == null ? "" : keyword.trim();
         int offset = page * PAGE_SIZE;
-        List<Appliance> results = applianceService.searchAppliances(keyword);
+        List<Appliance> results = trimmedKeyword.isEmpty()
+                ? applianceService.getAllAppliances()
+                : applianceService.searchAppliances(trimmedKeyword);
         int totalPages = (int) Math.ceil((double) results.size() / PAGE_SIZE);
 
         List<Appliance> pageResults = results.stream()
@@ -119,7 +131,7 @@ public class FrontendController {
         model.addAttribute("appliances", pageResults);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", totalPages);
-        model.addAttribute("keyword", keyword);
+        model.addAttribute("keyword", trimmedKeyword);
         model.addAttribute("manufacturers", manufacturerService.getAllManufacturers());
         model.addAttribute("categories", Category.values());
         return "appliance/appliances";
@@ -127,8 +139,10 @@ public class FrontendController {
 
     @GetMapping("/appliances/{id}")
     public String applianceDetail(@PathVariable Long id, Model model) {
-        Appliance appliance = applianceService.getApplianceById(id)
-                .orElseThrow(() -> new RuntimeException("Appliance not found"));
+        Appliance appliance = applianceService.getApplianceById(id).orElse(null);
+        if (appliance == null) {
+            return "redirect:/appliances";
+        }
         model.addAttribute("appliance", appliance);
         return "appliance/detail";
     }

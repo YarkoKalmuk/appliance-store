@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-label="Appliance placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#eef5ff"/>
+      <stop offset="100%" stop-color="#dfe9ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#bg)"/>
+  <g transform="translate(180 120)">
+    <rect x="0" y="0" width="240" height="150" rx="18" fill="#ffffff" stroke="#9bbcff" stroke-width="8"/>
+    <rect x="52" y="32" width="136" height="86" rx="12" fill="#eaf2ff"/>
+    <circle cx="64" cy="112" r="10" fill="#7aa5ff"/>
+    <circle cx="176" cy="112" r="10" fill="#7aa5ff"/>
+    <path d="M74 18H170" stroke="#9bbcff" stroke-width="8" stroke-linecap="round"/>
+    <path d="M84 160V185H156V160" stroke="#7aa5ff" stroke-width="8" fill="none" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(133 250)">
+    <rect x="0" y="0" width="334" height="18" rx="9" fill="#c8d9ff"/>
+  </g>
+</svg>

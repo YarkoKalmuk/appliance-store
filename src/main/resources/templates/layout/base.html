@@ -133,14 +133,6 @@
         .btn-primary {
             background-color: #007bff;
             border-color: #007bff;
-            transition: all 0.3s;
-        }
-        
-        .btn-primary:hover {
-            background-color: #0056b3;
-            border-color: #0056b3;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0,86,179,0.3);
         }
         
         .form-control:focus,
@@ -237,12 +229,12 @@
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end lang-dropdown-menu">
                             <li>
-                                <a class="dropdown-item" th:href="@{(lang=en)}" th:classappend="${#locale.language} == 'en' ? 'active' : ''">
+                                <a class="dropdown-item" th:href="@{/lang(lang=en)}" th:classappend="${#locale.language} == 'en' ? 'active' : ''">
                                     <i class="fas fa-check"></i> English
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item" th:href="@{(lang=uk)}" th:classappend="${#locale.language} == 'uk' ? 'active' : ''">
+                                <a class="dropdown-item" th:href="@{/lang(lang=uk)}" th:classappend="${#locale.language} == 'uk' ? 'active' : ''">
                                     <i class="fas fa-check"></i> Українська
                                 </a>
                             </li>
@@ -252,10 +244,15 @@
                     <!-- Auth Buttons -->
                     <li class="nav-item ms-2">
                         <sec:authorize access="!isAuthenticated()">
-                            <a class="btn btn-outline-light btn-sm" th:href="@{/login}">
-                                <i class="fas fa-sign-in-alt"></i>
-                                <span th:text="#{btn.login}">Login</span>
-                            </a>
+                            <div class="d-flex gap-2">
+                                <a class="btn btn-outline-light btn-sm" th:href="@{/login}">
+                                    <i class="fas fa-sign-in-alt"></i>
+                                    <span th:text="#{btn.login}">Login</span>
+                                </a>
+                                <a class="btn btn-light btn-sm" th:href="@{/register}">
+                                    <span th:text="#{nav.register}">Register</span>
+                                </a>
+                            </div>
                         </sec:authorize>
                         <sec:authorize access="isAuthenticated()">
                             <span class="text-white me-2">

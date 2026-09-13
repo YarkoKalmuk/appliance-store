@@ -26,11 +26,6 @@ public class IndexController {
         this.ordersRepository = ordersRepository;
     }
 
-    @GetMapping({"/", "/index"})
-    public String index() { 
-        return "index"; 
-    }
-
     @GetMapping("/orders/{id}/edit")
     public String editOrder(@PathVariable Long id, Model model) {
         Orders order = orderService.getOrderById(id)

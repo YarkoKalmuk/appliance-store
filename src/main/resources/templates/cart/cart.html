@@ -34,8 +34,10 @@
                 <li class="nav-item"><a class="nav-link" th:href="@{/appliances}" th:text="#{nav.catalog}">Catalog</a></li>
                 <li class="nav-item"><a class="nav-link active" th:href="@{/cart}" th:text="#{nav.cart}">Cart</a></li>
                 <li class="nav-item"><a class="nav-link" th:href="@{/profile}" th:text="#{nav.profile}">Profile</a></li>
-                <li class="nav-item">
-                    <a class="nav-link" th:href="@{(lang=en)}">EN</a> | <a class="nav-link" th:href="@{(lang=uk)}">UA</a>
+                <li class="nav-item d-flex align-items-center gap-2">
+                    <a class="nav-link" th:href="@{/lang(lang=en)}">EN</a>
+                    <span class="text-light-emphasis">|</span>
+                    <a class="nav-link" th:href="@{/lang(lang=uk)}">UA</a>
                 </li>
                 <li class="nav-item">
                     <form method="post" th:action="@{/logout}" style="display: inline;">

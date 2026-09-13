@@ -22,6 +22,10 @@
         .feature-icon { font-size: 3rem; color: #007bff; margin-bottom: 15px; }
         .cta-section { background-color: #f8f9fa; padding: 60px 20px; text-align: center; }
         .cta-section h2 { margin-bottom: 30px; }
+        .cta-buttons { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+        .cta-buttons .btn { margin: 0; }
+        .lang-switcher { display: flex; align-items: center; gap: 0.5rem; }
+        .lang-switcher .nav-link { padding: 0.5rem 0.25rem; }
     </style>
 </head>
 <body>
@@ -45,12 +49,17 @@
                 <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'EMPLOYEE')">
                     <a class="nav-link" th:href="@{/management/dashboard}" th:text="#{nav.admin}">Admin</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:href="@{(lang=en)}">EN</a> | <a class="nav-link" th:href="@{(lang=uk)}">UA</a>
+                <li class="nav-item lang-switcher d-flex align-items-center gap-2">
+                    <a class="nav-link" th:href="@{/lang(lang=en)}">EN</a>
+                    <span class="text-light-emphasis">|</span>
+                    <a class="nav-link" th:href="@{/lang(lang=uk)}">UA</a>
                 </li>
                 <li class="nav-item">
                     <sec:authorize access="!isAuthenticated()">
-                        <a class="btn btn-outline-light btn-sm" th:href="@{/login}"><span th:text="#{btn.login}">Login</span></a>
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-outline-light btn-sm" th:href="@{/login}"><span th:text="#{btn.login}">Login</span></a>
+                            <a class="btn btn-light btn-sm" th:href="@{/register}"><span th:text="#{nav.register}">Register</span></a>
+                        </div>
                     </sec:authorize>
                     <sec:authorize access="isAuthenticated()">
                         <form method="post" th:action="@{/logout}" style="display: inline;">
@@ -80,18 +89,18 @@
     <section class="features">
         <div class="feature-card">
             <div class="feature-icon"><i class="fas fa-box"></i></div>
-            <h3>Wide Selection</h3>
-            <p>Explore our extensive range of quality appliances for every need</p>
+            <h3 th:text="#{home.feature.selection}">Wide Selection</h3>
+            <p th:text="#{home.feature.selection.text}">Explore our extensive range of quality appliances for every need</p>
         </div>
         <div class="feature-card">
             <div class="feature-icon"><i class="fas fa-truck"></i></div>
-            <h3>Fast Shipping</h3>
-            <p>Quick and reliable delivery to your doorstep</p>
+            <h3 th:text="#{home.feature.shipping}">Fast Shipping</h3>
+            <p th:text="#{home.feature.shipping.text}">Quick and reliable delivery to your doorstep</p>
         </div>
         <div class="feature-card">
             <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
-            <h3>Secure Shopping</h3>
-            <p>Safe payment and data protection guaranteed</p>
+            <h3 th:text="#{home.feature.security}">Secure Shopping</h3>
+            <p th:text="#{home.feature.security.text}">Safe payment and data protection guaranteed</p>
         </div>
     </section>
 </main>
@@ -99,14 +108,16 @@
 <!-- CTA Section -->
 <section class="cta-section">
     <div class="container">
-        <h2>Ready to Get Started?</h2>
-        <sec:authorize access="!isAuthenticated()">
-            <a th:href="@{/login}" class="btn btn-primary btn-lg">Sign In</a>
-            <a th:href="@{/register}" class="btn btn-outline-primary btn-lg ms-2">Create Account</a>
-        </sec:authorize>
-        <sec:authorize access="isAuthenticated()">
-            <a th:href="@{/appliances}" class="btn btn-primary btn-lg">Start Shopping</a>
-        </sec:authorize>
+        <h2 th:text="#{home.cta.title}">Ready to Get Started?</h2>
+        <div class="cta-buttons">
+            <sec:authorize access="!isAuthenticated()">
+                <a th:href="@{/login}" class="btn btn-primary btn-lg" th:text="#{home.cta.signin}">Sign In</a>
+                <a th:href="@{/register}" class="btn btn-outline-primary btn-lg" th:text="#{home.cta.register}">Create Account</a>
+            </sec:authorize>
+            <sec:authorize access="isAuthenticated()">
+                <a th:href="@{/appliances}" class="btn btn-primary btn-lg" th:text="#{home.cta.shopping}">Start Shopping</a>
+            </sec:authorize>
+        </div>
     </div>
 </section>
 

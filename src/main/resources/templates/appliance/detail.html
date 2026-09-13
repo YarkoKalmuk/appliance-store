@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${appliance.name} + ' - ' + #{app.name}">Appliance Detail</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { padding-top: 76px; }
+        .product-image { width: 100%; border-radius: 14px; background: #f8f9fa; object-fit: cover; }
+        .price-tag { font-size: 2rem; font-weight: 700; color: #0d6efd; }
+        .meta-list { list-style: none; padding-left: 0; margin-top: 1.5rem; }
+        .meta-list li { padding: 0.75rem 0; border-bottom: 1px solid #eef2f7; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" th:href="@{/}"><i class="fas fa-plug"></i> <span th:text="#{app.name}">Appliance Store</span></a>
+        <div class="ms-auto">
+            <a class="btn btn-outline-light btn-sm" th:href="@{/appliances}" th:text="#{nav.catalog}">Catalog</a>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    <div class="row g-4 align-items-start">
+        <div class="col-md-5">
+            <img class="product-image" th:src="@{/images/appliance-placeholder.svg}" th:alt="${appliance.name}">
+        </div>
+        <div class="col-md-7">
+            <h1 class="mb-2" th:text="${appliance.name}">Product Name</h1>
+            <p class="text-muted mb-3" th:if="${appliance.manufacturer}" th:text="${appliance.manufacturer.name}">Manufacturer</p>
+            <div class="price-tag" th:text="'$' + ${#numbers.formatDecimal(appliance.price, 1, 2)}">$0.00</div>
+
+            <ul class="meta-list">
+                <li><strong th:text="#{object.appliance.category}">Category</strong>: <span th:text="${appliance.category}">Category</span></li>
+                <li><strong th:text="#{object.appliance.model}">Model</strong>: <span th:text="${appliance.model}">Model</span></li>
+                <li><strong th:text="#{object.appliance.power}">Power</strong>: <span th:text="${appliance.power} + ' W'">0 W</span></li>
+                <li><strong th:text="#{object.appliance.powerType}">Power Type</strong>: <span th:text="${appliance.powerType}">Type</span></li>
+            </ul>
+
+            <p class="mt-4" th:text="${appliance.description}">Description</p>
+
+            <div class="d-flex gap-2 flex-wrap mt-4">
+                <a class="btn btn-outline-secondary" th:href="@{/appliances}" th:text="#{btn.backToCatalog}">Back to catalog</a>
+                <sec:authorize access="isAuthenticated()">
+                    <form method="post" th:action="@{/cart/add}" class="d-inline">
+                        <input type="hidden" name="applianceId" th:value="${appliance.id}">
+                        <input type="hidden" name="returnUrl" th:value="@{/appliances/{id}(id=${appliance.id})}">
+                        <button type="submit" class="btn btn-primary" th:text="#{btn.addToCart}">Add to cart</button>
+                    </form>
+                </sec:authorize>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>
