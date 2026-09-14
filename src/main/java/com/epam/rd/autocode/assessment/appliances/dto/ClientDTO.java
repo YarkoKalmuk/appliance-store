@@ -13,18 +13,21 @@ import lombok.Setter;
 public class ClientDTO {
     private Long id;
     
-    @NotBlank(message = "validation.not.blank")
-    @Size(min = 2, max = 100, message = "validation.size.min")
+    @NotBlank(message = "{validation.not.blank}")
+    @Size(min = 2, max = 100, message = "{validation.size.min}")
+    @Pattern(regexp = "^[a-zA-Zа-яА-ЯіІїЇєЄ\\s]+$", message = "{validation.name.letters}")
     private String name;
     
-    @NotBlank(message = "validation.not.blank")
-    @Email(message = "validation.email.invalid")
+    @NotBlank(message = "{validation.not.blank}")
+    @Pattern(regexp = "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", message = "{validation.email.invalid}")
     private String email;
     
-    @NotBlank(message = "validation.not.blank")
-    @Size(min = 6, message = "validation.password.invalid")
+    @NotBlank(message = "{validation.not.blank}")
+    @Size(min = 8, message = "{validation.password.invalid}")
+    @Pattern(regexp = ".*[A-Za-zА-Яа-яІіЇїЄє].*", message = "{validation.password.letter}")
     private String password;
     
-    @Size(max = 19, message = "validation.size.max")
+    @Size(max = 19, message = "{validation.size.max}")
+    @Pattern(regexp = "^$|^[0-9]+$", message = "{validation.card.digits}")
     private String card;
 }

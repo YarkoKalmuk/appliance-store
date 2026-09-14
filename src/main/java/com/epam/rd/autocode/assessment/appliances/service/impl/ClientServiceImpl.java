@@ -1,6 +1,5 @@
 package com.epam.rd.autocode.assessment.appliances.service.impl;
 
-import com.epam.rd.autocode.assessment.appliances.dto.ClientDTO;
 import com.epam.rd.autocode.assessment.appliances.exception.ClientNotFoundException;
 import com.epam.rd.autocode.assessment.appliances.exception.DuplicateEmailException;
 import com.epam.rd.autocode.assessment.appliances.model.Client;
@@ -108,6 +107,9 @@ public class ClientServiceImpl implements ClientService {
         if (client.getName() == null || client.getName().trim().isEmpty()) {
             throw new IllegalArgumentException("user.name.is.mandatory");
         }
+        if (!client.getName().trim().matches("^[a-zA-Zа-яА-ЯіІїЇєЄ\\s]+$")) {
+            throw new IllegalArgumentException("validation.name.letters");
+        }
         if (client.getEmail() == null || client.getEmail().trim().isEmpty()) {
             throw new IllegalArgumentException("user.email.is.blank");
         }
@@ -120,9 +122,16 @@ public class ClientServiceImpl implements ClientService {
         if (client.getPassword().trim().length() < 8) {
             throw new IllegalArgumentException("user.password.is.correctly");
         }
+        if (!client.getPassword().matches(".*[A-Za-zА-Яа-яІіЇїЄє].*")) {
+            throw new IllegalArgumentException("validation.password.letter");
+        }
+        if (client.getCard() != null && !client.getCard().trim().isEmpty()
+                && !client.getCard().trim().matches("^[0-9]+$")) {
+            throw new IllegalArgumentException("validation.card.digits");
+        }
     }
     
     private boolean isValidEmail(String email) {
-        return email.matches("^[A-Za-z0-9+_.-]+@(.+)$");
+        return email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
     }
 }

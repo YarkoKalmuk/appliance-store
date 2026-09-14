@@ -1,15 +1,16 @@
 package com.epam.rd.autocode.assessment.appliances.controller;
 
+import com.epam.rd.autocode.assessment.appliances.dto.ClientDTO;
 import com.epam.rd.autocode.assessment.appliances.model.*;
 import com.epam.rd.autocode.assessment.appliances.service.*;
 import com.epam.rd.autocode.assessment.appliances.exception.DuplicateEmailException;
-import org.springframework.context.MessageSource;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Locale;
 
 @Controller
 public class FrontendController {
@@ -18,21 +19,18 @@ public class FrontendController {
     private final ClientService clientService;
     private final OrderService orderService;
     private final ManufacturerService manufacturerService;
-    private final MessageSource messageSource;
     private static final int PAGE_SIZE = 12;
 
     public FrontendController(
             ApplianceService applianceService,
             ClientService clientService,
             OrderService orderService,
-            ManufacturerService manufacturerService,
-            MessageSource messageSource
+            ManufacturerService manufacturerService
     ) {
         this.applianceService = applianceService;
         this.clientService = clientService;
         this.orderService = orderService;
         this.manufacturerService = manufacturerService;
-        this.messageSource = messageSource;
     }
 
     @GetMapping({"/", "/index"})
@@ -44,23 +42,47 @@ public class FrontendController {
 
     @GetMapping("/register")
     public String registerPage(Model model) {
-        model.addAttribute("client", new Client());
+        model.addAttribute("client", new ClientDTO());
         return "register";
     }
 
     @PostMapping("/register")
-    public String register(@ModelAttribute("client") Client client, Model model, Locale locale) {
+    public String register(
+            @Valid @ModelAttribute("client") ClientDTO clientDto,
+            BindingResult bindingResult,
+            Model model
+    ) {
+        if (bindingResult.hasErrors()) {
+            return "register";
+        }
+
+        Client client = new Client();
+        client.setName(clientDto.getName());
+        client.setEmail(clientDto.getEmail());
+        client.setPassword(clientDto.getPassword());
+        client.setCard(clientDto.getCard());
+
         try {
             clientService.registerClient(client);
             return "redirect:/login?success";
         } catch (DuplicateEmailException ex) {
-            model.addAttribute("registrationError",
-                    messageSource.getMessage("client.email.exists", null, locale));
+            bindingResult.rejectValue("email", "client.email.exists");
         } catch (IllegalArgumentException ex) {
-            model.addAttribute("registrationError",
-                    messageSource.getMessage(ex.getMessage(), null, ex.getMessage(), locale));
+            String errorCode = ex.getMessage();
+            switch (errorCode) {
+                case "validation.name.letters", "validation.name.blank", "user.name.is.mandatory" ->
+                        bindingResult.rejectValue("name", errorCode);
+                case "validation.email.invalid", "user.email.is.blank", "user.email.is.correctly" ->
+                        bindingResult.rejectValue("email", errorCode);
+                case "validation.password.invalid", "validation.password.letter", "user.password.is.correctly" ->
+                        bindingResult.rejectValue("password", errorCode);
+                case "validation.card.digits" ->
+                        bindingResult.rejectValue("card", errorCode);
+                default ->
+                        bindingResult.rejectValue("email", errorCode);
+            }
         }
-        model.addAttribute("client", client);
+        model.addAttribute("client", clientDto);
         return "register";
     }
 

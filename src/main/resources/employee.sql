@@ -1,5 +1,5 @@
 INSERT INTO "user" (dtype, name, email, password, department) VALUES
-    ('EMPLOYEE', 'Phobos','phobos@gmail.com','111','salle'),
-    ('EMPLOYEE', 'Moon','phobos@gmail.com','222','salle'),
-    ('EMPLOYEE', 'Deimos','deimos@gmail.com','333','security'),
-    ('EMPLOYEE', 'Europa','europa@gmail.com','444','security');
+                                                                  ('EMPLOYEE', 'Alexander Wright', 'alexander.wright@store.local', '1234567a', 'salle'),
+                                                                  ('EMPLOYEE', 'Victoria Evans', 'victoria.evans@store.local', '1234567a', 'salle'),
+                                                                  ('EMPLOYEE', 'Benjamin Thomas', 'benjamin.thomas@store.local', '1234567a', 'security'),
+                                                                  ('EMPLOYEE', 'Charlotte Roberts', 'charlotte.roberts@store.local', '1234567a', 'security');

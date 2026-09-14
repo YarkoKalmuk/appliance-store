@@ -42,14 +42,18 @@ public class SecurityConfig {
     @Bean
     public InMemoryUserDetailsManager inMemoryUserDetailsManager(PasswordEncoder passwordEncoder) {
         UserDetails admin = User.withUsername("admin@store.local")
-                .password(passwordEncoder.encode("Admin#12345"))
+                .password(passwordEncoder.encode("Admin12345"))
                 .roles("ADMIN")
                 .build();
         UserDetails employee = User.withUsername("employee@store.local")
-                .password(passwordEncoder.encode("Emp#12345"))
+                .password(passwordEncoder.encode("Emp12345"))
                 .roles("EMPLOYEE")
                 .build();
-        return new InMemoryUserDetailsManager(admin, employee);
+        UserDetails client = User.withUsername("client@store.local")
+                .password(passwordEncoder.encode("Client12345"))
+                .roles("CUSTOMER")
+                .build();
+        return new InMemoryUserDetailsManager(admin, employee, client);
     }
 
     @Bean
@@ -86,7 +90,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**", "/h2-console/**"))
                 .authorizeHttpRequests(auth -> auth
                         // Public
                         .requestMatchers("/", "/index", "/login", "/logout", "/register", "/lang")
