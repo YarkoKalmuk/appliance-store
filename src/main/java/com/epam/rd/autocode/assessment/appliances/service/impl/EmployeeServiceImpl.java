@@ -3,6 +3,7 @@ package com.epam.rd.autocode.assessment.appliances.service.impl;
 import com.epam.rd.autocode.assessment.appliances.model.Employee;
 import com.epam.rd.autocode.assessment.appliances.repository.EmployeeRepository;
 import com.epam.rd.autocode.assessment.appliances.service.EmployeeService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
@@ -11,13 +12,18 @@ import java.util.Optional;
 public class EmployeeServiceImpl implements EmployeeService {
     
     private final EmployeeRepository employeeRepository;
+    private final PasswordEncoder passwordEncoder;
     
-    public EmployeeServiceImpl(EmployeeRepository employeeRepository) {
+    public EmployeeServiceImpl(EmployeeRepository employeeRepository, PasswordEncoder passwordEncoder) {
         this.employeeRepository = employeeRepository;
+        this.passwordEncoder = passwordEncoder;
     }
     
     @Override
     public Employee createEmployee(Employee employee) {
+        if (employee.getPassword() != null && !employee.getPassword().trim().isEmpty()) {
+            employee.setPassword(passwordEncoder.encode(employee.getPassword().trim()));
+        }
         return employeeRepository.save(employee);
     }
     
@@ -47,7 +53,10 @@ public class EmployeeServiceImpl implements EmployeeService {
                         employee.setEmail(employeeUpdates.getEmail());
                     }
                     if (employeeUpdates.getPassword() != null) {
-                        employee.setPassword(employeeUpdates.getPassword());
+                        String rawPassword = employeeUpdates.getPassword().trim();
+                        if (!rawPassword.isEmpty()) {
+                            employee.setPassword(passwordEncoder.encode(rawPassword));
+                        }
                     }
                     if (employeeUpdates.getDepartment() != null) {
                         employee.setDepartment(employeeUpdates.getDepartment());

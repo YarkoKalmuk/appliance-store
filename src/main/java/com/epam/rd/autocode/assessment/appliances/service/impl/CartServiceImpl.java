@@ -4,6 +4,7 @@ import com.epam.rd.autocode.assessment.appliances.dto.CartItemDTO;
 import com.epam.rd.autocode.assessment.appliances.exception.ProductNotFoundException;
 import com.epam.rd.autocode.assessment.appliances.repository.ApplianceRepository;
 import com.epam.rd.autocode.assessment.appliances.service.CartService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Scope;
 import org.springframework.context.annotation.ScopedProxyMode;
 import org.springframework.stereotype.Service;
@@ -15,6 +16,7 @@ import java.util.Optional;
 
 @Service
 @Scope(value = WebApplicationContext.SCOPE_SESSION, proxyMode = ScopedProxyMode.TARGET_CLASS)
+@Slf4j
 public class CartServiceImpl implements CartService {
     
     private final Map<Long, CartItemDTO> cart = new HashMap<>();
@@ -27,9 +29,10 @@ public class CartServiceImpl implements CartService {
     @Override
     public void addItemToCart(Long applianceId, Long quantity) {
         validateInput(applianceId, quantity);
-        
+
         var appliance = applianceRepository.findById(applianceId)
                 .orElseThrow(() -> new ProductNotFoundException(applianceId));
+        log.info("Adding appliance id={} quantity={} to cart", applianceId, quantity);
         
         if (cart.containsKey(applianceId)) {
             CartItemDTO item = cart.get(applianceId);
@@ -53,19 +56,21 @@ public class CartServiceImpl implements CartService {
         if (applianceId == null || applianceId <= 0) {
             throw new IllegalArgumentException("Appliance ID must be valid");
         }
+        log.info("Removing appliance id={} from cart", applianceId);
         cart.remove(applianceId);
     }
     
     @Override
     public void updateItemQuantity(Long applianceId, Long quantity) {
         validateInput(applianceId, quantity);
-        
+
         if (!cart.containsKey(applianceId)) {
             throw new IllegalArgumentException("Item not found in cart with id: " + applianceId);
         }
-        
+
         CartItemDTO item = cart.get(applianceId);
         item.setQuantity(quantity);
+        log.info("Updated cart item id={} quantity={}", applianceId, quantity);
     }
     
     @Override
@@ -107,6 +112,7 @@ public class CartServiceImpl implements CartService {
     
     @Override
     public void clearCart() {
+        log.debug("Clearing cart");
         cart.clear();
     }
     

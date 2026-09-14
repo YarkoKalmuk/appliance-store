@@ -3,8 +3,11 @@ package com.epam.rd.autocode.assessment.appliances.service.impl;
 import com.epam.rd.autocode.assessment.appliances.exception.ClientNotFoundException;
 import com.epam.rd.autocode.assessment.appliances.exception.DuplicateEmailException;
 import com.epam.rd.autocode.assessment.appliances.model.Client;
+import com.epam.rd.autocode.assessment.appliances.model.OrderStatus;
 import com.epam.rd.autocode.assessment.appliances.repository.ClientRepository;
+import com.epam.rd.autocode.assessment.appliances.repository.OrdersRepository;
 import com.epam.rd.autocode.assessment.appliances.service.ClientService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -12,13 +15,16 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@Slf4j
 public class ClientServiceImpl implements ClientService {
     
     private final ClientRepository clientRepository;
+    private final OrdersRepository ordersRepository;
     private final PasswordEncoder passwordEncoder;
     
-    public ClientServiceImpl(ClientRepository clientRepository, PasswordEncoder passwordEncoder) {
+    public ClientServiceImpl(ClientRepository clientRepository, OrdersRepository ordersRepository, PasswordEncoder passwordEncoder) {
         this.clientRepository = clientRepository;
+        this.ordersRepository = ordersRepository;
         this.passwordEncoder = passwordEncoder;
     }
     
@@ -29,6 +35,7 @@ public class ClientServiceImpl implements ClientService {
         if (emailExists(email)) {
             throw new DuplicateEmailException(email);
         }
+        log.info("Registering client email='{}'", email);
         client.setName(client.getName().trim());
         client.setEmail(email);
         client.setPassword(passwordEncoder.encode(client.getPassword().trim()));
@@ -55,7 +62,8 @@ public class ClientServiceImpl implements ClientService {
     public Client updateClient(Long id, Client clientUpdates) {
         Client client = clientRepository.findById(id)
                 .orElseThrow(() -> new ClientNotFoundException(id));
-        
+
+        log.info("Updating client id={}", id);
         if (clientUpdates.getName() != null && !clientUpdates.getName().trim().isEmpty()) {
             client.setName(clientUpdates.getName());
         }
@@ -80,6 +88,12 @@ public class ClientServiceImpl implements ClientService {
         if (!clientRepository.existsById(id)) {
             throw new ClientNotFoundException(id);
         }
+        boolean hasNonDoneOrders = ordersRepository.findByClientId(id).stream()
+                .anyMatch(order -> order.getStatus() != OrderStatus.DONE);
+        if (hasNonDoneOrders) {
+            throw new IllegalStateException("client.has.open.orders");
+        }
+        log.info("Deleting client id={}", id);
         clientRepository.deleteById(id);
     }
 
@@ -88,6 +102,7 @@ public class ClientServiceImpl implements ClientService {
         if (email == null || email.trim().isEmpty()) {
             throw new IllegalArgumentException("validation.required");
         }
+        log.debug("Loading client by email='{}'", email.trim());
         return clientRepository.findByEmail(email.trim());
     }
 
@@ -96,6 +111,7 @@ public class ClientServiceImpl implements ClientService {
         if (email == null || email.trim().isEmpty() || password == null || password.trim().isEmpty()) {
             throw new IllegalArgumentException("validation.required");
         }
+        log.debug("Authenticating client email='{}'", email.trim());
         return clientRepository.findByEmail(email.trim())
                 .filter(client -> passwordEncoder.matches(password.trim(), client.getPassword()));
     }
@@ -105,6 +121,7 @@ public class ClientServiceImpl implements ClientService {
         if (email == null || email.trim().isEmpty()) {
             throw new IllegalArgumentException("validation.required");
         }
+        log.debug("Checking client email existence for '{}'", email.trim());
         return clientRepository.findByEmail(email.trim()).isPresent();
     }
     
@@ -134,8 +151,8 @@ public class ClientServiceImpl implements ClientService {
             throw new IllegalArgumentException("validation.password.letter");
         }
         if (client.getCard() != null && !client.getCard().trim().isEmpty()
-                && !client.getCard().trim().matches("^[0-9]+$")) {
-            throw new IllegalArgumentException("validation.card.digits");
+                && !client.getCard().trim().matches("^[0-9]{13,19}$")) {
+            throw new IllegalArgumentException("validation.card.length");
         }
     }
     

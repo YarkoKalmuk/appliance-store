@@ -1,6 +1,7 @@
 package com.epam.rd.autocode.assessment.appliances.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -9,6 +10,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Employee extends User {
+    @NotBlank(message = "{validation.not.blank}")
     private String department;
     
     public Employee() {}

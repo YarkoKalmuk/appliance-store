@@ -38,7 +38,11 @@ public class CheckoutController {
             checkoutService.placeOrder(authentication.getName());
             redirectAttributes.addFlashAttribute("checkoutSuccess", true);
             return "redirect:/profile";
-        } catch (IllegalArgumentException | IllegalStateException | ProductNotFoundException ex) {
+        } catch (ProductNotFoundException ex) {
+            redirectAttributes.addFlashAttribute("checkoutError", true);
+            redirectAttributes.addFlashAttribute("checkoutErrorMessage", "checkout.product.missing");
+            return "redirect:/cart";
+        } catch (IllegalArgumentException | IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("checkoutError", true);
             redirectAttributes.addFlashAttribute("checkoutErrorMessage", ex.getMessage());
             return "redirect:/cart";

@@ -1,6 +1,7 @@
 package com.epam.rd.autocode.assessment.appliances.service;
 
 import com.epam.rd.autocode.assessment.appliances.model.Orders;
+import com.epam.rd.autocode.assessment.appliances.model.OrderStatus;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -16,11 +17,11 @@ public interface OrderService {
 
     List<Orders> getPendingOrders();
 
-    List<Orders> getApprovedOrders();
-
     List<Orders> getPendingOrdersByClient(Long clientId);
 
     Orders approveOrder(Long orderId, Long employeeId);
+
+    Orders updateOrderStatus(Long orderId, OrderStatus status);
 
     Orders updateOrder(Long id, Orders orderUpdates);
 

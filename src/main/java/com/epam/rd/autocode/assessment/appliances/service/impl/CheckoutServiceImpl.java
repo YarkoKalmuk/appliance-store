@@ -11,6 +11,7 @@ import com.epam.rd.autocode.assessment.appliances.service.CartService;
 import com.epam.rd.autocode.assessment.appliances.service.CheckoutService;
 import com.epam.rd.autocode.assessment.appliances.service.ClientService;
 import com.epam.rd.autocode.assessment.appliances.service.OrderService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +21,7 @@ import java.util.Map;
 import java.util.Set;
 
 @Service
+@Slf4j
 public class CheckoutServiceImpl implements CheckoutService {
 
     private final CartService cartService;
@@ -51,8 +53,10 @@ public class CheckoutServiceImpl implements CheckoutService {
             throw new IllegalStateException("checkout.cart.empty");
         }
 
+        log.info("Placing order for customer='{}' with {} cart items", customerEmail.trim(), cartItems.size());
         Client client = clientService.getClientByEmail(customerEmail.trim())
                 .orElseGet(() -> {
+                    log.warn("Client '{}' missing during checkout, creating fallback profile", customerEmail.trim());
                     Client fallbackClient = new Client();
                     fallbackClient.setName("Store Customer");
                     fallbackClient.setEmail(customerEmail.trim());
@@ -89,6 +93,7 @@ public class CheckoutServiceImpl implements CheckoutService {
 
         Orders savedOrder = orderService.createOrder(order);
         cartService.clearCart();
+        log.info("Checkout completed for customer='{}' orderId={}", customerEmail.trim(), savedOrder.getId());
         return savedOrder;
     }
 }

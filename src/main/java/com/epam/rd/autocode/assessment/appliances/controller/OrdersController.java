@@ -48,11 +48,6 @@ public class OrdersController {
         return ResponseEntity.ok(orderService.getPendingOrders());
     }
 
-    @GetMapping("/approved")
-    public ResponseEntity<List<Orders>> getApprovedOrders() {
-        return ResponseEntity.ok(orderService.getApprovedOrders());
-    }
-
     @GetMapping("/pending/client/{clientId}")
     public ResponseEntity<List<Orders>> getPendingOrdersByClient(@PathVariable Long clientId) {
         return ResponseEntity.ok(orderService.getPendingOrdersByClient(clientId));

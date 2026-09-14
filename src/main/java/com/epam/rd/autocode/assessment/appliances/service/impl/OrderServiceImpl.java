@@ -3,10 +3,12 @@ package com.epam.rd.autocode.assessment.appliances.service.impl;
 import com.epam.rd.autocode.assessment.appliances.dto.OrderDTO;
 import com.epam.rd.autocode.assessment.appliances.exception.EmployeeNotFoundException;
 import com.epam.rd.autocode.assessment.appliances.exception.OrderNotFoundException;
+import com.epam.rd.autocode.assessment.appliances.model.OrderStatus;
 import com.epam.rd.autocode.assessment.appliances.model.Orders;
 import com.epam.rd.autocode.assessment.appliances.repository.EmployeeRepository;
 import com.epam.rd.autocode.assessment.appliances.repository.OrdersRepository;
 import com.epam.rd.autocode.assessment.appliances.service.OrderService;
+import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
@@ -15,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@Slf4j
 public class OrderServiceImpl implements OrderService {
     
     private final OrdersRepository ordersRepository;
@@ -33,7 +36,11 @@ public class OrderServiceImpl implements OrderService {
         if (order.getCreatedAt() == null) {
             order.setCreatedAt(LocalDateTime.now());
         }
+        if (order.getStatus() == null) {
+            order.setStatus(OrderStatus.PENDING);
+        }
         order.setApproved(false);
+        log.info("Creating order for clientId={}", order.getClient() != null ? order.getClient().getId() : null);
         return ordersRepository.save(order);
     }
     
@@ -61,11 +68,6 @@ public class OrderServiceImpl implements OrderService {
     }
     
     @Override
-    public List<Orders> getApprovedOrders() {
-        return ordersRepository.findApprovedOrders();
-    }
-    
-    @Override
     public List<Orders> getPendingOrdersByClient(Long clientId) {
         return ordersRepository.findPendingOrdersByClient(clientId);
     }
@@ -82,6 +84,22 @@ public class OrderServiceImpl implements OrderService {
         order.setApproved(true);
         order.setEmployee(employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new EmployeeNotFoundException(employeeId)));
+        log.info("Approving order id={} by employeeId={}", orderId, employeeId);
+        return ordersRepository.save(order);
+    }
+
+    @Override
+    public Orders updateOrderStatus(Long orderId, OrderStatus status) {
+        Orders order = ordersRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException(orderId));
+        order.setStatus(status == null ? OrderStatus.PENDING : status);
+        if (status == OrderStatus.CANCELLED || status == OrderStatus.PENDING) {
+            order.setApproved(false);
+            order.setEmployee(null);
+        } else {
+            order.setApproved(true);
+        }
+        log.info("Updating order id={} to status={}", orderId, order.getStatus());
         return ordersRepository.save(order);
     }
     
@@ -104,6 +122,7 @@ public class OrderServiceImpl implements OrderService {
         if (!ordersRepository.existsById(id)) {
             throw new OrderNotFoundException(id);
         }
+        log.info("Deleting order id={}", id);
         ordersRepository.deleteById(id);
     }
     

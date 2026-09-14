@@ -2,6 +2,7 @@ package com.epam.rd.autocode.assessment.appliances.config;
 
 import com.epam.rd.autocode.assessment.appliances.repository.ClientRepository;
 import com.epam.rd.autocode.assessment.appliances.repository.EmployeeRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -40,19 +41,30 @@ public class SecurityConfig {
     }
 
     @Bean
-    public InMemoryUserDetailsManager inMemoryUserDetailsManager(PasswordEncoder passwordEncoder) {
-        UserDetails admin = User.withUsername("admin@store.local")
-                .password(passwordEncoder.encode("Admin12345"))
+    public InMemoryUserDetailsManager inMemoryUserDetailsManager(
+            PasswordEncoder passwordEncoder,
+            @Value("${app.admin.username}") String adminEmail,
+            @Value("${app.admin.password}") String adminPassword,
+            @Value("${app.employee.username}") String employeeEmail,
+            @Value("${app.employee.password}") String employeePassword,
+            @Value("${app.client.username}") String clientEmail,
+            @Value("${app.client.password}") String clientPassword) {
+
+        UserDetails admin = User.withUsername(adminEmail)
+                .password(passwordEncoder.encode(adminPassword))
                 .roles("ADMIN")
                 .build();
-        UserDetails employee = User.withUsername("employee@store.local")
-                .password(passwordEncoder.encode("Emp12345"))
+
+        UserDetails employee = User.withUsername(employeeEmail)
+                .password(passwordEncoder.encode(employeePassword))
                 .roles("EMPLOYEE")
                 .build();
-        UserDetails client = User.withUsername("client@store.local")
-                .password(passwordEncoder.encode("Client12345"))
+
+        UserDetails client = User.withUsername(clientEmail)
+                .password(passwordEncoder.encode(clientPassword))
                 .roles("CUSTOMER")
                 .build();
+
         return new InMemoryUserDetailsManager(admin, employee, client);
     }
 

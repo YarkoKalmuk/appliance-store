@@ -28,6 +28,6 @@ public class ClientDTO {
     private String password;
     
     @Size(max = 19, message = "{validation.size.max}")
-    @Pattern(regexp = "^$|^[0-9]+$", message = "{validation.card.digits}")
+    @Pattern(regexp = "^$|^[0-9]{13,19}$", message = "{validation.card.length}")
     private String card;
 }

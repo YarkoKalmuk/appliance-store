@@ -7,6 +7,7 @@ import com.epam.rd.autocode.assessment.appliances.model.Category;
 import com.epam.rd.autocode.assessment.appliances.model.PowerType;
 import com.epam.rd.autocode.assessment.appliances.repository.ApplianceRepository;
 import com.epam.rd.autocode.assessment.appliances.service.ApplianceService;
+import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
@@ -14,6 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@Slf4j
 public class ApplianceServiceImpl implements ApplianceService {
     
     private final ApplianceRepository applianceRepository;
@@ -27,6 +29,7 @@ public class ApplianceServiceImpl implements ApplianceService {
     @Override
     public Appliance createAppliance(Appliance appliance) {
         validateAppliance(appliance);
+        log.info("Creating appliance name='{}'", appliance.getName());
         return applianceRepository.save(appliance);
     }
     
@@ -37,6 +40,7 @@ public class ApplianceServiceImpl implements ApplianceService {
     
     @Override
     public List<Appliance> getAllAppliances() {
+        log.debug("Loading all appliances");
         return applianceRepository.findAll();
     }
     
@@ -45,6 +49,7 @@ public class ApplianceServiceImpl implements ApplianceService {
         if (offset < 0 || limit <= 0) {
             throw new IllegalArgumentException("Offset must be >= 0 and limit must be > 0");
         }
+        log.debug("Loading appliances page offset={} limit={}", offset, limit);
         return applianceRepository.findAll().stream()
                 .skip(offset)
                 .limit(limit)
@@ -62,6 +67,7 @@ public class ApplianceServiceImpl implements ApplianceService {
         
         List<Appliance> appliances = applianceRepository.findAll();
         boolean ascending = "ASC".equalsIgnoreCase(direction);
+        log.debug("Sorting appliances by '{}' direction='{}'", sortBy, direction);
         
         return appliances.stream()
                 .sorted((a1, a2) -> {
@@ -105,8 +111,10 @@ public class ApplianceServiceImpl implements ApplianceService {
     @Override
     public List<Appliance> searchAppliances(String keyword) {
         if (keyword == null || keyword.trim().isEmpty()) {
+            log.debug("Blank appliance search keyword, returning all appliances");
             return applianceRepository.findAll();
         }
+        log.debug("Searching appliances by keyword='{}'", keyword.trim());
         return applianceRepository.searchByKeyword(keyword.trim());
     }
 
@@ -129,9 +137,16 @@ public class ApplianceServiceImpl implements ApplianceService {
     public Appliance updateAppliance(Long id, Appliance applianceUpdates) {
         Appliance appliance = applianceRepository.findById(id)
                 .orElseThrow(() -> new ProductNotFoundException(id));
-        
+
+        log.info("Updating appliance id={}", id);
         if (applianceUpdates.getName() != null) {
             appliance.setName(applianceUpdates.getName());
+        }
+        if (applianceUpdates.getModel() != null) {
+            appliance.setModel(applianceUpdates.getModel());
+        }
+        if (applianceUpdates.getManufacturer() != null && applianceUpdates.getManufacturer().getId() != null) {
+            appliance.setManufacturer(applianceUpdates.getManufacturer());
         }
         if (applianceUpdates.getPrice() != null) {
             if (applianceUpdates.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
@@ -145,8 +160,14 @@ public class ApplianceServiceImpl implements ApplianceService {
         if (applianceUpdates.getPowerType() != null) {
             appliance.setPowerType(applianceUpdates.getPowerType());
         }
+        if (applianceUpdates.getCharacteristic() != null) {
+            appliance.setCharacteristic(applianceUpdates.getCharacteristic());
+        }
         if (applianceUpdates.getDescription() != null) {
             appliance.setDescription(applianceUpdates.getDescription());
+        }
+        if (applianceUpdates.getPower() != null) {
+            appliance.setPower(applianceUpdates.getPower());
         }
         return applianceRepository.save(appliance);
     }
@@ -156,6 +177,7 @@ public class ApplianceServiceImpl implements ApplianceService {
         if (!applianceRepository.existsById(id)) {
             throw new ProductNotFoundException(id);
         }
+        log.info("Deleting appliance id={}", id);
         applianceRepository.deleteById(id);
     }
     

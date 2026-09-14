@@ -5,6 +5,7 @@ import com.epam.rd.autocode.assessment.appliances.model.*;
 import com.epam.rd.autocode.assessment.appliances.service.*;
 import com.epam.rd.autocode.assessment.appliances.exception.DuplicateEmailException;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.ui.Model;
@@ -16,6 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.List;
 
 @Controller
+@Slf4j
 public class FrontendController {
 
     private final ApplianceService applianceService;
@@ -38,6 +40,7 @@ public class FrontendController {
 
     @GetMapping({"/", "/index"})
     public String home(Model model) {
+        log.debug("Rendering home page");
         model.addAttribute("featuredAppliances", applianceService.getAllAppliances().stream().limit(6).toList());
         model.addAttribute("manufacturers", manufacturerService.getAllManufacturers());
         return "index";
@@ -56,6 +59,7 @@ public class FrontendController {
             Model model
     ) {
         if (bindingResult.hasErrors()) {
+            log.debug("Registration validation failed for email='{}'", clientDto.getEmail());
             return "register";
         }
 
@@ -67,6 +71,7 @@ public class FrontendController {
 
         try {
             clientService.registerClient(client);
+            log.info("Registered client email='{}'", client.getEmail());
             return "redirect:/login?success";
         } catch (DuplicateEmailException ex) {
             bindingResult.rejectValue("email", "client.email.exists");
@@ -79,7 +84,7 @@ public class FrontendController {
                         bindingResult.rejectValue("email", errorCode);
                 case "validation.password.invalid", "validation.password.letter", "user.password.is.correctly" ->
                         bindingResult.rejectValue("password", errorCode);
-                case "validation.card.digits" ->
+                case "validation.card.length", "validation.card.digits" ->
                         bindingResult.rejectValue("card", errorCode);
                 default ->
                         bindingResult.rejectValue("email", errorCode);
@@ -109,6 +114,7 @@ public class FrontendController {
         String trimmedKeyword = keyword == null ? null : keyword.trim();
 
         if (trimmedKeyword != null && !trimmedKeyword.isEmpty()) {
+            log.debug("Catalog search keyword='{}'", trimmedKeyword);
             filteredAppliances = applianceService.searchAppliances(trimmedKeyword);
         } else if (category != null && !category.isEmpty()) {
             filteredAppliances = applianceService.getAppliancesByCategory(Category.valueOf(category.toUpperCase()));
@@ -191,6 +197,7 @@ public class FrontendController {
     @GetMapping("/profile")
     public String userProfile(Model model, Authentication authentication) {
         if (authentication != null && authentication.isAuthenticated()) {
+            log.debug("Rendering profile for user='{}'", authentication.getName());
             clientService.getClientByEmail(authentication.getName()).ifPresentOrElse(client -> {
                 model.addAttribute("client", client);
                 model.addAttribute("orders", orderService.getOrdersByClientId(client.getId()));
@@ -214,8 +221,9 @@ public class FrontendController {
         }
 
         String trimmedCard = card == null ? "" : card.trim();
-        if (trimmedCard.isEmpty() || !trimmedCard.matches("^[0-9]+$")) {
+        if (trimmedCard.isEmpty() || !trimmedCard.matches("^[0-9]{13,19}$")) {
             redirectAttributes.addFlashAttribute("cardError", true);
+            log.warn("Rejected invalid card update for user='{}'", authentication.getName());
             return "redirect:/profile";
         }
 
@@ -235,6 +243,7 @@ public class FrontendController {
                 });
 
         redirectAttributes.addFlashAttribute("cardUpdated", true);
+        log.info("Updated card for user='{}'", authentication.getName());
         return "redirect:/profile";
     }
 
@@ -250,22 +259,17 @@ public class FrontendController {
         return "redirect:/profile";
     }
 
-    @GetMapping("/orders/{id}")
-    public String viewOrderDetail(@PathVariable Long id, Model model) {
-        Orders order = orderService.getOrderById(id)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
-        model.addAttribute("order", order);
-        model.addAttribute("rows", order.getOrderRowSet());
-        return "orders/detail";
-    }
-
     @GetMapping("/error/403")
-    public String accessDenied() {
-        return "error-403";
+    public String accessDenied(Model model) {
+        model.addAttribute("status", 403);
+        model.addAttribute("message", "Access denied");
+        return "error";
     }
 
     @GetMapping("/error/404")
-    public String notFound() {
-        return "error-404";
+    public String notFound(Model model) {
+        model.addAttribute("status", 404);
+        model.addAttribute("message", "The requested page could not be found");
+        return "error";
     }
 }

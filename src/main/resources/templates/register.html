@@ -123,7 +123,7 @@
 
         <div class="form-group">
             <label for="card" th:text="#{object.client.card}">Card Number</label>
-            <input type="text" id="card" th:field="*{card}">
+            <input type="text" id="card" th:field="*{card}" minlength="13" maxlength="19" inputmode="numeric" pattern="[0-9]{13,19}">
             <div class="field-error" th:each="err : ${#fields.errors('card')}" th:text="${err}"></div>
         </div>
 

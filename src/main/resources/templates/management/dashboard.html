@@ -99,103 +99,18 @@
                         <div th:text="#{dashboard.manageProducts}">Manage Products</div>
                     </div>
                 </a>
-                <a th:href="@{/management/manufacturers}" class="action-link">
+                <a th:href="@{/management/users}" class="action-link" sec:authorize="hasRole('ADMIN')">
                     <div class="action-link-card">
-                        <div class="action-link-icon"><i class="fas fa-industry"></i></div>
-                        <div th:text="#{dashboard.manufacturers}">Manufacturers</div>
+                        <div class="action-link-icon"><i class="fas fa-users-cog"></i></div>
+                        <div th:text="#{dashboard.manageUsers}">Manage Users</div>
                     </div>
                 </a>
                 <a th:href="@{/management/orders}" class="action-link">
                     <div class="action-link-card">
-                        <div class="action-link-icon"><i class="fas fa-check-circle"></i></div>
-                        <div th:text="#{dashboard.approveOrders}">Approve Orders</div>
+                        <div class="action-link-icon"><i class="fas fa-receipt"></i></div>
+                        <div th:text="#{dashboard.clientOrders}">Client Orders</div>
                     </div>
                 </a>
-            </div>
-        </div>
-
-        <!-- Recent Orders -->
-        <div class="row">
-            <div class="col-lg-8">
-                <div class="list-card">
-                    <div class="list-header">
-                        <h5 class="mb-0">
-                            <i class="fas fa-receipt"></i>
-                            <span th:text="#{dashboard.recentOrders}">Recent Orders</span>
-                        </h5>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="table table-hover mb-0">
-                            <thead class="table-light">
-                                <tr>
-                                    <th th:text="#{table.orderId}">Order ID</th>
-                                    <th th:text="#{table.customer}">Customer</th>
-                                    <th th:text="#{table.total}">Total</th>
-                                    <th th:text="#{table.status}">Status</th>
-                                    <th th:text="#{table.actions}">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr th:each="order : ${recentOrders}" th:if="${recentOrders != null}">
-                                    <td><strong>#<span th:text="${order.id}">123</span></strong></td>
-                                    <td th:text="${order.client != null ? order.client.email : 'N/A'}">customer@email.com</td>
-                                    <td th:text="'$' + ${#numbers.formatDecimal(order.amount, 1, 2)}">$299.99</td>
-                                    <td>
-                                        <span class="badge" 
-                                              th:classappend="${order.approved} ? 'badge-approved' : 'badge-pending'"
-                                              th:if="${order.approved}" th:text="#{status.approved}">Approved</span>
-                                        <span class="badge" th:unless="${order.approved}" th:classappend="'badge-pending'" th:text="#{status.pending}">Pending</span>
-                                    </td>
-                                    <td>
-                                        <a th:href="@{/management/orders/{id}(id=${order.id})}" class="btn btn-sm btn-outline-primary">
-                                            <i class="fas fa-eye"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr th:if="${recentOrders == null or recentOrders.size() == 0}">
-                                    <td colspan="5" class="text-center text-muted py-4" th:text="#{empty.noData}">
-                                        No data available
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Activity Sidebar -->
-            <div class="col-lg-4">
-                <div class="list-card">
-                    <div class="list-header">
-                        <h5 class="mb-0">
-                            <i class="fas fa-history"></i>
-                            <span th:text="#{dashboard.activity}">Activity</span>
-                        </h5>
-                    </div>
-                    <div style="padding: 20px;">
-                        <div style="padding: 15px 0; border-bottom: 1px solid #eee;">
-                            <p class="mb-1" style="font-size: 0.9rem; color: #6c757d;">
-                                <i class="fas fa-cube text-primary"></i>
-                                <span th:text="#{activity.newProduct}">New product added</span>
-                            </p>
-                            <small class="text-muted">2 hours ago</small>
-                        </div>
-                        <div style="padding: 15px 0; border-bottom: 1px solid #eee;">
-                            <p class="mb-1" style="font-size: 0.9rem; color: #6c757d;">
-                                <i class="fas fa-check-circle text-success"></i>
-                                <span th:text="#{activity.orderApproved}">Order approved</span>
-                            </p>
-                            <small class="text-muted">5 hours ago</small>
-                        </div>
-                        <div style="padding: 15px 0;">
-                            <p class="mb-1" style="font-size: 0.9rem; color: #6c757d;">
-                                <i class="fas fa-user text-info"></i>
-                                <span th:text="#{activity.newCustomer}">New customer registered</span>
-                            </p>
-                            <small class="text-muted">1 day ago</small>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
     </div>

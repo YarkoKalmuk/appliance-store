@@ -117,12 +117,12 @@
     <form method="post" th:action="@{/login}">
         <div class="form-group">
             <label for="username" th:text="#{object.user.email}">Email Address</label>
-            <input type="email" id="username" name="username" required autofocus>
+            <input type="text" id="username" name="username" required autofocus>
         </div>
 
         <div class="form-group">
             <label for="password" th:text="#{object.user.password}">Password</label>
-            <input type="password" id="password" name="password" required>
+            <input type="text" id="password" name="password" required>
             <div class="field-error" th:if="${param.error}" th:text="#{client.auth.failed}">
                 Invalid username or password. Please try again.
             </div>

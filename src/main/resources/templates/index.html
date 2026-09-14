@@ -9,64 +9,69 @@
 
     <!-- Latest compiled JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    
+
     <title th:text="#{app.name}">Appliance Store</title>
-    
+
     <style>
-        body { padding-top: 76px; }
-        .hero { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 60px 20px; text-align: center; }
+        html, body { height: 100%; margin: 0; }
+        body { padding-top: 56px; display: flex; flex-direction: column; min-height: 100vh; background-color: #f8f9fa; }
+        .content-wrap { flex: 1; }
+        .hero { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 60px 20px; text-align: center; margin-top: 0; }
         .hero h1 { font-size: 3rem; font-weight: 700; margin-bottom: 20px; }
         .hero p { font-size: 1.2rem; margin-bottom: 30px; }
-        .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; padding: 60px 0; }
+        .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; padding: 40px 0; }
         .feature-card { text-align: center; padding: 30px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
         .feature-icon { font-size: 3rem; color: #007bff; margin-bottom: 15px; }
         .navbar-nav { align-items: center; gap: 0.25rem; }
         .nav-lang-switcher { display: flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
         .nav-lang-switcher .nav-link { padding: 0.5rem 0.25rem; }
         .nav-auth-buttons { display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+        footer { background-color: #343a40; color: #fff; width: 100%; }
     </style>
 </head>
 <body>
 
 <div th:replace="~{fragments/header :: appHeader}"></div>
 
-<!-- Hero Section -->
-<section class="hero">
-    <div class="container">
-        <h1 th:text="#{app.name}">Welcome to Appliance Store</h1>
-        <p th:text="#{app.description}">Your trusted source for quality appliances</p>
-        <a th:href="@{/appliances}" class="btn btn-light btn-lg">
-            <i class="fas fa-shopping-bag"></i>
-            <span th:text="#{nav.catalog}">Browse Catalog</span>
-        </a>
-    </div>
-</section>
-
-<!-- Features Section -->
-<main class="container">
-    <section class="features">
-        <div class="feature-card">
-            <div class="feature-icon"><i class="fas fa-box"></i></div>
-            <h3 th:text="#{home.feature.selection}">Wide Selection</h3>
-            <p th:text="#{home.feature.selection.text}">Explore our extensive range of quality appliances for every need</p>
-        </div>
-        <div class="feature-card">
-            <div class="feature-icon"><i class="fas fa-truck"></i></div>
-            <h3 th:text="#{home.feature.shipping}">Fast Shipping</h3>
-            <p th:text="#{home.feature.shipping.text}">Quick and reliable delivery to your doorstep</p>
-        </div>
-        <div class="feature-card">
-            <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
-            <h3 th:text="#{home.feature.security}">Secure Shopping</h3>
-            <p th:text="#{home.feature.security.text}">Safe payment and data protection guaranteed</p>
+<div class="content-wrap">
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1 th:text="#{app.name}">Welcome to Appliance Store</h1>
+            <p th:text="#{app.description}">Your trusted source for quality appliances</p>
+            <a th:href="@{/appliances}" class="btn btn-light btn-lg">
+                <i class="fas fa-shopping-bag"></i>
+                <span th:text="#{nav.catalog}">Browse Catalog</span>
+            </a>
         </div>
     </section>
-</main>
+
+    <!-- Features Section -->
+    <main class="container">
+        <section class="features">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-box"></i></div>
+                <h3 th:text="#{home.feature.selection}">Wide Selection</h3>
+                <p th:text="#{home.feature.selection.text}">Explore our extensive range of quality appliances for every need</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-truck"></i></div>
+                <h3 th:text="#{home.feature.shipping}">Fast Shipping</h3>
+                <p th:text="#{home.feature.shipping.text}">Quick and reliable delivery to your doorstep</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                <h3 th:text="#{home.feature.security}">Secure Shopping</h3>
+                <p th:text="#{home.feature.security.text}">Safe payment and data protection guaranteed</p>
+            </div>
+        </section>
+    </main>
+</div>
 
 <!-- Footer -->
-<footer class="bg-dark text-light py-4 mt-5">
+<footer class="bg-dark text-light py-4">
     <div class="container text-center">
-        <p th:text="#{footer.copyright}">© 2026 Appliance Store</p>
+        <p class="mb-0" th:text="#{footer.copyright}">© 2026 Appliance Store</p>
     </div>
 </footer>
 

@@ -4,15 +4,19 @@ import com.epam.rd.autocode.assessment.appliances.dto.ApplianceDTO;
 import com.epam.rd.autocode.assessment.appliances.model.*;
 import com.epam.rd.autocode.assessment.appliances.service.*;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/management")
 @PreAuthorize("hasAnyRole('ADMIN', 'EMPLOYEE')")
+@Slf4j
 public class AdminController {
 
     private final ApplianceService applianceService;
@@ -40,11 +44,14 @@ public class AdminController {
 
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
-        model.addAttribute("applianceCount", applianceService.getAllAppliances().size());
-        model.addAttribute("clientCount", clientService.getAllClients().size());
-        model.addAttribute("orderCount", orderService.getAllOrders().size());
+        log.debug("Rendering admin dashboard");
+        var allAppliances = applianceService.getAllAppliances();
+        var allOrders = orderService.getAllOrders();
+        model.addAttribute("totalProducts", allAppliances.size());
+        model.addAttribute("totalCustomers", clientService.getAllClients().size());
+        model.addAttribute("totalOrders", allOrders.size());
         model.addAttribute("pendingOrders",
-                orderService.getAllOrders().stream()
+                allOrders.stream()
                         .filter(o -> o.getApproved() == null || !o.getApproved())
                         .toList()
                         .size()
@@ -53,22 +60,33 @@ public class AdminController {
     }
 
     @GetMapping("/appliances")
-    public String listAppliances(Model model) {
-        model.addAttribute("appliances", applianceService.getAllAppliances());
+    public String listAppliances(@RequestParam(required = false) String keyword, Model model) {
+        String trimmedKeyword = keyword == null ? "" : keyword.trim();
+        if (!trimmedKeyword.isEmpty()) {
+            log.debug("Admin appliance search keyword='{}'", trimmedKeyword);
+        }
+        model.addAttribute("keyword", trimmedKeyword);
+        model.addAttribute("appliances", trimmedKeyword.isEmpty()
+                ? applianceService.getAllAppliances()
+                : applianceService.searchAppliances(trimmedKeyword));
         return "management/appliances";
     }
 
     @GetMapping("/appliances/new")
     public String newApplianceForm(Model model) {
-        model.addAttribute("appliance", new Appliance());
-        model.addAttribute("categories", Category.values());
-        model.addAttribute("powerTypes", PowerType.values());
-        model.addAttribute("manufacturers", manufacturerService.getAllManufacturers());
+        prepareApplianceFormModel(model, new Appliance());
         return "management/appliance-form";
     }
 
     @PostMapping("/appliances")
-    public String createAppliance(@Valid @ModelAttribute Appliance appliance) {
+    public String createAppliance(@Valid @ModelAttribute Appliance appliance, BindingResult bindingResult, Model model) {
+        if (bindingResult.hasErrors()) {
+            log.warn("Appliance create validation failed: {}", bindingResult.getAllErrors());
+            prepareApplianceFormModel(model, appliance);
+            return "management/appliance-form";
+        }
+        resolveManufacturer(appliance);
+        log.info("Creating appliance from admin panel name='{}'", appliance.getName());
         applianceService.createAppliance(appliance);
         return "redirect:/management/appliances";
     }
@@ -77,21 +95,27 @@ public class AdminController {
     public String editApplianceForm(@PathVariable Long id, Model model) {
         Appliance appliance = applianceService.getApplianceById(id)
                 .orElseThrow(() -> new RuntimeException("Appliance not found"));
-        model.addAttribute("appliance", appliance);
-        model.addAttribute("categories", Category.values());
-        model.addAttribute("powerTypes", PowerType.values());
-        model.addAttribute("manufacturers", manufacturerService.getAllManufacturers());
+        prepareApplianceFormModel(model, appliance);
         return "management/appliance-form";
     }
 
     @PostMapping("/appliances/{id}")
-    public String updateAppliance(@PathVariable Long id, @Valid @ModelAttribute Appliance applianceUpdates) {
+    public String updateAppliance(@PathVariable Long id, @Valid @ModelAttribute Appliance applianceUpdates, BindingResult bindingResult, Model model) {
+        if (bindingResult.hasErrors()) {
+            log.warn("Appliance update validation failed for id={}: {}", id, bindingResult.getAllErrors());
+            applianceUpdates.setId(id);
+            prepareApplianceFormModel(model, applianceUpdates);
+            return "management/appliance-form";
+        }
+        resolveManufacturer(applianceUpdates);
+        log.info("Updating appliance from admin panel id={}", id);
         applianceService.updateAppliance(id, applianceUpdates);
         return "redirect:/management/appliances";
     }
 
     @PostMapping("/appliances/{id}/delete")
     public String deleteAppliance(@PathVariable Long id) {
+        log.info("Deleting appliance from admin panel id={}", id);
         applianceService.deleteAppliance(id);
         return "redirect:/management/appliances";
     }
@@ -140,29 +164,18 @@ public class AdminController {
         return "management/orders";
     }
 
-    @GetMapping("/orders/{id}")
-    public String viewOrderDetail(@PathVariable Long id, Model model) {
-        Orders order = orderService.getOrderById(id)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
-        model.addAttribute("order", order);
-        model.addAttribute("rows", order.getOrderRowSet());
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/users")
+    public String listUsers(Model model) {
+        model.addAttribute("clients", clientService.getAllClients());
         model.addAttribute("employees", employeeService.getAllEmployees());
-        return "management/order-detail";
+        return "management/users";
     }
 
-    @PostMapping("/orders/{id}/approve")
-    public String approveOrder(@PathVariable Long id, @RequestParam Long employeeId) {
-        orderService.approveOrder(id, employeeId);
-        return "redirect:/management/orders";
-    }
-
-    @PostMapping("/orders/{id}/reject")
-    public String rejectOrder(@PathVariable Long id) {
-        Orders order = orderService.getOrderById(id)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
-        order.setApproved(false);
-        order.setEmployee(null);
-        orderService.createOrder(order);
+    @PostMapping("/orders/{id}/status")
+    public String updateOrderStatus(@PathVariable Long id, @RequestParam OrderStatus status) {
+        log.info("Updating order status id={} status={}", id, status);
+        orderService.updateOrderStatus(id, status);
         return "redirect:/management/orders";
     }
 
@@ -170,6 +183,18 @@ public class AdminController {
     public String listClients(Model model) {
         model.addAttribute("clients", clientService.getAllClients());
         return "management/clients";
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/clients/{id}/delete")
+    public String deleteClient(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        try {
+            clientService.deleteClient(id);
+        } catch (IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("deleteBlocked", true);
+            return "redirect:/management/users";
+        }
+        return "redirect:/management/users";
     }
 
     @GetMapping("/clients/{id}")
@@ -183,8 +208,7 @@ public class AdminController {
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/employees")
     public String listEmployees(Model model) {
-        model.addAttribute("employees", employeeService.getAllEmployees());
-        return "management/employees";
+        return "redirect:/management/users";
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -196,9 +220,13 @@ public class AdminController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/employees")
-    public String createEmployee(@ModelAttribute Employee employee) {
+    public String createEmployee(@Valid @ModelAttribute Employee employee, BindingResult bindingResult, Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("employee", employee);
+            return "management/employee-form";
+        }
         employeeService.createEmployee(employee);
-        return "redirect:/management/employees";
+        return "redirect:/management/users";
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -212,15 +240,39 @@ public class AdminController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/employees/{id}")
-    public String updateEmployee(@PathVariable Long id, @ModelAttribute Employee employeeUpdates) {
+    public String updateEmployee(@PathVariable Long id, @Valid @ModelAttribute Employee employeeUpdates, BindingResult bindingResult, Model model) {
+        if (bindingResult.hasErrors()) {
+            employeeUpdates.setId(id);
+            model.addAttribute("employee", employeeUpdates);
+            return "management/employee-form";
+        }
         employeeService.updateEmployee(id, employeeUpdates);
-        return "redirect:/management/employees";
+        return "redirect:/management/users";
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/employees/{id}/delete")
     public String deleteEmployee(@PathVariable Long id) {
         employeeService.deleteEmployee(id);
-        return "redirect:/management/employees";
+        return "redirect:/management/users";
+    }
+
+    private void resolveManufacturer(Appliance appliance) {
+        if (appliance == null || appliance.getManufacturer() == null || appliance.getManufacturer().getId() == null) {
+            return;
+        }
+        Manufacturer manufacturer = manufacturerService.getManufacturerById(appliance.getManufacturer().getId())
+                .orElseThrow(() -> new RuntimeException("Manufacturer not found"));
+        appliance.setManufacturer(manufacturer);
+    }
+
+    private void prepareApplianceFormModel(Model model, Appliance appliance) {
+        if (appliance.getManufacturer() == null) {
+            appliance.setManufacturer(new Manufacturer());
+        }
+        model.addAttribute("appliance", appliance);
+        model.addAttribute("categories", Category.values());
+        model.addAttribute("powerTypes", PowerType.values());
+        model.addAttribute("manufacturers", manufacturerService.getAllManufacturers());
     }
 }
