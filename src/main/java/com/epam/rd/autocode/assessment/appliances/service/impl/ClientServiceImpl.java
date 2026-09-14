@@ -10,6 +10,7 @@ import com.epam.rd.autocode.assessment.appliances.service.ClientService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -84,15 +85,23 @@ public class ClientServiceImpl implements ClientService {
     }
     
     @Override
+    @Transactional
     public void deleteClient(Long id) {
         if (!clientRepository.existsById(id)) {
             throw new ClientNotFoundException(id);
         }
-        boolean hasNonDoneOrders = ordersRepository.findByClientId(id).stream()
+        var clientOrders = ordersRepository.findByClientId(id);
+        boolean hasNonDoneOrders = clientOrders.stream()
                 .anyMatch(order -> order.getStatus() != OrderStatus.DONE);
         if (hasNonDoneOrders) {
             throw new IllegalStateException("client.has.open.orders");
         }
+        clientOrders.stream()
+                .filter(order -> order.getStatus() == OrderStatus.DONE)
+                .forEach(order -> order.setClient(null));
+        ordersRepository.saveAll(clientOrders.stream()
+                .filter(order -> order.getStatus() == OrderStatus.DONE)
+                .toList());
         log.info("Deleting client id={}", id);
         clientRepository.deleteById(id);
     }

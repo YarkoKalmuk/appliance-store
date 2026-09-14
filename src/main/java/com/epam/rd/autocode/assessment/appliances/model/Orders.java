@@ -16,7 +16,7 @@ public class Orders extends AuditableEntity {
     private Long id;
     
     @ManyToOne
-    @JoinColumn(name = "client_id")
+    @JoinColumn(name = "client_id", nullable = true)
     private Client client;
     
     @ManyToOne

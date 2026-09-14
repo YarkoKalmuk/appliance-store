@@ -119,13 +119,15 @@ public class OrderServiceImpl implements OrderService {
     
     @Override
     public void deleteOrder(Long id) {
-        if (!ordersRepository.existsById(id)) {
-            throw new OrderNotFoundException(id);
+        Orders order = ordersRepository.findById(id)
+                .orElseThrow(() -> new OrderNotFoundException(id));
+        if (order.getStatus() != OrderStatus.DONE) {
+            throw new IllegalStateException("Only done orders can be deleted");
         }
-        log.info("Deleting order id={}", id);
+        log.info("Deleting done order id={}", id);
         ordersRepository.deleteById(id);
     }
-    
+
     private void validateOrder(Orders order) {
         if (order == null) {
             throw new IllegalArgumentException("Order cannot be null");

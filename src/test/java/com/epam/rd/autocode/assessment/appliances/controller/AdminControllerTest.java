@@ -9,6 +9,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.modelmapper.ModelMapper;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.ui.Model;
 
 import java.util.List;
@@ -45,5 +46,11 @@ class AdminControllerTest {
     void updateOrderStatusDelegatesToOrderService() {
         assertEquals("redirect:/management/orders", controller.updateOrderStatus(5L, OrderStatus.DONE));
         verify(orderService).updateOrderStatus(5L, OrderStatus.DONE);
+    }
+
+    @Test
+    void deleteOrderDelegatesToOrderService() {
+        assertEquals("redirect:/management/orders", controller.deleteOrder(7L, mock(RedirectAttributes.class)));
+        verify(orderService).deleteOrder(7L);
     }
 }

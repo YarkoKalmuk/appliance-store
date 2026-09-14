@@ -54,7 +54,7 @@
                     <i class="fas fa-user"></i>
                 </div>
                 <div class="profile-info">
-                    <h3 sec:authentication="name"></h3>
+                    <h3 th:text="${displayName != null ? displayName : #authentication.name}"></h3>
                     <p>
                         <span th:text="#{profile.role}">Role:</span>
                         <span class="badge bg-danger" th:if="${#authorization.expression('hasRole(''ADMIN'')')}" th:text="#{role.admin}">Administrator</span>
@@ -72,7 +72,7 @@
 
             <div class="info-row">
                 <span class="info-label" th:text="#{profile.email}">Email</span>
-                <span sec:authentication="name"></span>
+                <span th:text="${client != null and client.email != null ? client.email : #authentication.name}"></span>
             </div>
             <div class="info-row">
                 <span class="info-label" th:text="#{profile.status}">Account Status</span>

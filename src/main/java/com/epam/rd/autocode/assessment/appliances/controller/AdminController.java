@@ -179,6 +179,17 @@ public class AdminController {
         return "redirect:/management/orders";
     }
 
+    @PostMapping("/orders/{id}/delete")
+    public String deleteOrder(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        try {
+            orderService.deleteOrder(id);
+        } catch (IllegalStateException ex) {
+            log.warn("Blocked order deletion id={}: {}", id, ex.getMessage());
+            redirectAttributes.addFlashAttribute("deleteBlockedOrder", true);
+        }
+        return "redirect:/management/orders";
+    }
+
     @GetMapping("/clients")
     public String listClients(Model model) {
         model.addAttribute("clients", clientService.getAllClients());

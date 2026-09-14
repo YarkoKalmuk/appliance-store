@@ -1,5 +1,4 @@
-INSERT INTO "user" (dtype, name, email, password, department) VALUES
-                                                                  ('EMPLOYEE', 'Alexander Wright', 'alexander.wright@store.local', '1234567a', 'salle'),
-                                                                  ('EMPLOYEE', 'Victoria Evans', 'victoria.evans@store.local', '1234567a', 'salle'),
-                                                                  ('EMPLOYEE', 'Benjamin Thomas', 'benjamin.thomas@store.local', '1234567a', 'security'),
-                                                                  ('EMPLOYEE', 'Charlotte Roberts', 'charlotte.roberts@store.local', '1234567a', 'security');
+MERGE INTO "user" (id, dtype, name, email, password, card, department) KEY(id) VALUES (9, 'EMPLOYEE', 'Alexander Wright', 'alexander.wright@store.local', '1234567a', NULL, 'salle');
+MERGE INTO "user" (id, dtype, name, email, password, card, department) KEY(id) VALUES (10, 'EMPLOYEE', 'Victoria Evans', 'victoria.evans@store.local', '1234567a', NULL, 'salle');
+MERGE INTO "user" (id, dtype, name, email, password, card, department) KEY(id) VALUES (11, 'EMPLOYEE', 'Benjamin Thomas', 'benjamin.thomas@store.local', '1234567a', NULL, 'security');
+MERGE INTO "user" (id, dtype, name, email, password, card, department) KEY(id) VALUES (12, 'EMPLOYEE', 'Charlotte Roberts', 'charlotte.roberts@store.local', '1234567a', NULL, 'security');

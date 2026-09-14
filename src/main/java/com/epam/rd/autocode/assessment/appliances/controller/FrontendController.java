@@ -200,11 +200,13 @@ public class FrontendController {
             log.debug("Rendering profile for user='{}'", authentication.getName());
             clientService.getClientByEmail(authentication.getName()).ifPresentOrElse(client -> {
                 model.addAttribute("client", client);
+                model.addAttribute("displayName", client.getName());
                 model.addAttribute("orders", orderService.getOrdersByClientId(client.getId()));
             }, () -> {
                 Client client = new Client();
                 client.setEmail(authentication.getName());
                 model.addAttribute("client", client);
+                model.addAttribute("displayName", authentication.getName());
             });
         }
         return "profile/profile";

@@ -27,6 +27,10 @@
             </a>
         </div>
 
+        <div th:if="${deleteBlockedOrder}" class="alert alert-warning" th:text="#{order.delete.blocked}">
+            Only completed orders can be deleted.
+        </div>
+
         <div class="panel-card">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
@@ -89,6 +93,14 @@
                                 <input type="hidden" name="status" value="DONE">
                                 <button type="submit" class="btn btn-sm btn-outline-success">
                                     <i class="fas fa-check"></i> <span th:text="#{order.status.done}">Done</span>
+                                </button>
+                            </form>
+                            <form th:if="${order.status != null and order.status.name() == 'DONE'}"
+                                  th:action="@{/management/orders/{id}/delete(id=${order.id})}" method="post" class="d-inline">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Delete this completed order?');">
+                                    <i class="fas fa-trash"></i> <span th:text="#{button.delete}">Delete</span>
                                 </button>
                             </form>
                         </td>
