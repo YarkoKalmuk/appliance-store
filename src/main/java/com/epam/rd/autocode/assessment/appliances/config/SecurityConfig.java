@@ -127,6 +127,8 @@ public class SecurityConfig {
                         // Customer/Authenticated
                         .requestMatchers("/cart/**")
                         .hasAnyRole("CUSTOMER", "ADMIN", "EMPLOYEE")
+                        .requestMatchers("/checkout/**")
+                        .hasAnyRole("CUSTOMER", "ADMIN", "EMPLOYEE")
                         .requestMatchers("/profile/**", "/orders/**")
                         .hasAnyRole("CUSTOMER", "ADMIN", "EMPLOYEE")
                         .requestMatchers(HttpMethod.POST, "/api/orders/**")

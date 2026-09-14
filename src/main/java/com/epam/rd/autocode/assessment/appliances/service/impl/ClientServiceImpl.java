@@ -82,7 +82,15 @@ public class ClientServiceImpl implements ClientService {
         }
         clientRepository.deleteById(id);
     }
-    
+
+    @Override
+    public Optional<Client> getClientByEmail(String email) {
+        if (email == null || email.trim().isEmpty()) {
+            throw new IllegalArgumentException("validation.required");
+        }
+        return clientRepository.findByEmail(email.trim());
+    }
+
     @Override
     public Optional<Client> authenticateClient(String email, String password) {
         if (email == null || email.trim().isEmpty() || password == null || password.trim().isEmpty()) {

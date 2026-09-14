@@ -138,14 +138,13 @@
                             <tbody>
                                 <tr th:each="order : ${recentOrders}" th:if="${recentOrders != null}">
                                     <td><strong>#<span th:text="${order.id}">123</span></strong></td>
-                                    <td th:text="${order.client != null} ? ${order.client.email} : 'N/A'">customer@email.com</td>
+                                    <td th:text="${order.client != null ? order.client.email : 'N/A'}">customer@email.com</td>
                                     <td th:text="'$' + ${#numbers.formatDecimal(order.amount, 1, 2)}">$299.99</td>
                                     <td>
                                         <span class="badge" 
                                               th:classappend="${order.approved} ? 'badge-approved' : 'badge-pending'"
-                                              th:text="${order.approved} ? '#{status.approved}' : '#{status.pending}'">
-                                            PENDING
-                                        </span>
+                                              th:if="${order.approved}" th:text="#{status.approved}">Approved</span>
+                                        <span class="badge" th:unless="${order.approved}" th:classappend="'badge-pending'" th:text="#{status.pending}">Pending</span>
                                     </td>
                                     <td>
                                         <a th:href="@{/management/orders/{id}(id=${order.id})}" class="btn btn-sm btn-outline-primary">

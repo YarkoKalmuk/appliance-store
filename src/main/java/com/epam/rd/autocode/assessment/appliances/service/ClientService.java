@@ -16,6 +16,8 @@ public interface ClientService {
 
     void deleteClient(Long id);
 
+    Optional<Client> getClientByEmail(String email);
+
     Optional<Client> authenticateClient(String email, String password);
 
     boolean emailExists(String email);

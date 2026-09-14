@@ -34,11 +34,15 @@ public class CartServiceImpl implements CartService {
         if (cart.containsKey(applianceId)) {
             CartItemDTO item = cart.get(applianceId);
             item.setQuantity(item.getQuantity() + quantity);
+            if (item.getPrice() == null) {
+                item.setPrice(appliance.getPrice());
+            }
         } else {
             CartItemDTO item = new CartItemDTO();
             item.setApplianceId(applianceId);
             item.setApplianceName(appliance.getName());
             item.setDescription(appliance.getDescription());
+            item.setPrice(appliance.getPrice());
             item.setQuantity(quantity);
             cart.put(applianceId, item);
         }
@@ -65,7 +69,14 @@ public class CartServiceImpl implements CartService {
     }
     
     @Override
-    public Map<Long, Object> getCartItems() {
+    public Map<Long, CartItemDTO> getCartItems() {
+        cart.values().forEach(item -> {
+            if (item.getPrice() == null && item.getApplianceId() != null) {
+                applianceRepository.findById(item.getApplianceId())
+                        .map(appliance -> appliance.getPrice())
+                        .ifPresent(item::setPrice);
+            }
+        });
         return new HashMap<>(cart);
     }
     
@@ -73,10 +84,14 @@ public class CartServiceImpl implements CartService {
     public BigDecimal getCartTotal() {
         return cart.values().stream()
                 .map(item -> {
-                    var appliance = applianceRepository.findById(item.getApplianceId())
-                            .orElse(null);
-                    if (appliance != null) {
-                        return appliance.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
+                    BigDecimal itemPrice = item.getPrice();
+                    if (itemPrice == null && item.getApplianceId() != null) {
+                        itemPrice = applianceRepository.findById(item.getApplianceId())
+                                .map(appliance -> appliance.getPrice())
+                                .orElse(BigDecimal.ZERO);
+                    }
+                    if (itemPrice != null) {
+                        return itemPrice.multiply(BigDecimal.valueOf(item.getQuantity()));
                     }
                     return BigDecimal.ZERO;
                 })
@@ -104,7 +119,7 @@ public class CartServiceImpl implements CartService {
     }
     
     @Override
-    public Optional<Object> getCartItem(Long applianceId) {
+    public Optional<CartItemDTO> getCartItem(Long applianceId) {
         if (applianceId == null || applianceId <= 0) {
             throw new IllegalArgumentException("Appliance ID must be valid");
         }

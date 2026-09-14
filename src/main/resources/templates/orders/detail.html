@@ -46,10 +46,18 @@
     <div class="container">
         <!-- Header -->
         <div class="mb-4">
-            <a th:href="@{/management/orders}" class="text-decoration-none">
-                <i class="fas fa-arrow-left"></i>
-                <span th:text="#{btn.backOrders}">Back to Orders</span>
-            </a>
+            <sec:authorize access="hasAnyRole('ADMIN', 'EMPLOYEE')">
+                <a th:href="@{/management/orders}" class="text-decoration-none">
+                    <i class="fas fa-arrow-left"></i>
+                    <span th:text="#{btn.backOrders}">Back to Orders</span>
+                </a>
+            </sec:authorize>
+            <sec:authorize access="hasRole('CUSTOMER')">
+                <a th:href="@{/profile}" class="text-decoration-none">
+                    <i class="fas fa-arrow-left"></i>
+                    <span th:text="#{nav.profile}">Profile</span>
+                </a>
+            </sec:authorize>
         </div>
 
         <h1 class="section-title" th:text="#{page.orderDetails}">Order Details</h1>
@@ -66,9 +74,9 @@
                                 <p class="order-id">#<span th:text="${order.id}">12345</span></p>
                             </div>
                             <span class="status-badge" 
-                                  th:classappend="${order.approved} ? 'status-approved' : 'status-pending'"
-                                  th:text="${order.approved} ? '#{status.approved}' : '#{status.pending}'">
-                                PENDING
+                                  th:classappend="${order.approved} ? 'status-approved' : 'status-pending'">
+                                <span th:if="${order.approved}" th:text="#{status.approved}">Approved</span>
+                                <span th:unless="${order.approved}" th:text="#{status.pending}">Pending</span>
                             </span>
                         </div>
 
@@ -77,11 +85,11 @@
                         
                         <div class="info-row">
                             <span class="info-label" th:text="#{order.date}">Order Date</span>
-                            <span class="info-value" th:text="${#dates.format(order.id, 'yyyy-MM-dd HH:mm')}">2026-09-11 14:30</span>
+                            <span class="info-value" th:text="${order.createdAt != null ? #temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm') : '-'}">2026-09-11 14:30</span>
                         </div>
                         <div class="info-row">
                             <span class="info-label" th:text="#{order.customer}">Customer</span>
-                            <span class="info-value" th:text="${order.client != null} ? ${order.client.email} : 'N/A'">customer@email.com</span>
+                            <span class="info-value" th:text="${order.client != null ? order.client.email : 'N/A'}">customer@email.com</span>
                         </div>
                         <div class="info-row">
                             <span class="info-label" th:text="#{order.total}">Total Amount</span>
@@ -125,7 +133,7 @@
                                 </thead>
                                 <tbody>
                                     <tr th:each="row : ${order.orderRowSet}" th:if="${order.orderRowSet != null}">
-                                        <td th:text="${row.appliance != null} ? ${row.appliance.name} : 'N/A'">Product Name</td>
+                                        <td th:text="${row.appliance != null ? row.appliance.name : 'N/A'}">Product Name</td>
                                         <td th:text="${row.quantity}">2</td>
                                         <td th:text="'$' + ${#numbers.formatDecimal(row.appliance != null ? row.appliance.price : 0, 1, 2)}">$99.99</td>
                                         <td th:text="'$' + ${#numbers.formatDecimal(row.appliance != null ? row.appliance.price.multiply(row.quantity) : 0, 1, 2)}">$199.98</td>
@@ -172,7 +180,7 @@
                         <div class="info-row">
                             <span class="info-label" th:text="#{profile.email}">Email</span>
                         </div>
-                        <p class="info-value" th:text="${order.client != null} ? ${order.client.email} : 'N/A'">customer@email.com</p>
+                        <p class="info-value" th:text="${order.client != null ? order.client.email : 'N/A'}">customer@email.com</p>
 
                         <div class="info-row">
                             <span class="info-label" th:text="#{profile.status}">Status</span>
@@ -196,7 +204,7 @@
                         <div class="timeline">
                             <div class="timeline-item">
                                 <p class="mb-1" th:text="#{timeline.created}">Order Created</p>
-                                <small th:text="${#dates.format(order.id, 'yyyy-MM-dd HH:mm')}">2026-09-11 14:30</small>
+                                <small th:text="${order.createdAt != null ? #temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm') : '-'}">2026-09-11 14:30</small>
                             </div>
                             <div class="timeline-item" th:if="${order.approved}">
                                 <p class="mb-1" th:text="#{timeline.approved}">Order Approved</p>

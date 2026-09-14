@@ -10,7 +10,7 @@ import java.util.Set;
 @Table(name = "orders")
 @Getter
 @Setter
-public class Orders {
+public class Orders extends AuditableEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

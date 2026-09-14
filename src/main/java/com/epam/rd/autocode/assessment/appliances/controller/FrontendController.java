@@ -9,6 +9,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
@@ -186,14 +189,65 @@ public class FrontendController {
     }
 
     @GetMapping("/profile")
-    public String userProfile(Model model) {
+    public String userProfile(Model model, Authentication authentication) {
+        if (authentication != null && authentication.isAuthenticated()) {
+            clientService.getClientByEmail(authentication.getName()).ifPresentOrElse(client -> {
+                model.addAttribute("client", client);
+                model.addAttribute("orders", orderService.getOrdersByClientId(client.getId()));
+            }, () -> {
+                Client client = new Client();
+                client.setEmail(authentication.getName());
+                model.addAttribute("client", client);
+            });
+        }
         return "profile/profile";
     }
 
+    @PostMapping("/profile/card")
+    public String updateCard(
+            Authentication authentication,
+            @RequestParam String card,
+            RedirectAttributes redirectAttributes
+    ) {
+        if (authentication == null || authentication.getName() == null) {
+            return "redirect:/login";
+        }
+
+        String trimmedCard = card == null ? "" : card.trim();
+        if (trimmedCard.isEmpty() || !trimmedCard.matches("^[0-9]+$")) {
+            redirectAttributes.addFlashAttribute("cardError", true);
+            return "redirect:/profile";
+        }
+
+        Client updatedClient = clientService.getClientByEmail(authentication.getName())
+                .map(existing -> {
+                    Client clientUpdates = new Client();
+                    clientUpdates.setCard(trimmedCard);
+                    return clientService.updateClient(existing.getId(), clientUpdates);
+                })
+                .orElseGet(() -> {
+                    Client client = new Client();
+                    client.setName("Store Customer");
+                    client.setEmail(authentication.getName());
+                    client.setPassword("Client12345");
+                    client.setCard(trimmedCard);
+                    return clientService.registerClient(client);
+                });
+
+        redirectAttributes.addFlashAttribute("cardUpdated", true);
+        return "redirect:/profile";
+    }
+
     @GetMapping("/orders")
-    public String viewOrders(Model model) {
-        model.addAttribute("orders", orderService.getAllOrders());
-        return "order/orders";
+    public String viewOrders(Authentication authentication) {
+        if (authentication == null) {
+            return "redirect:/login";
+        }
+        if (authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))
+                || authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_EMPLOYEE"))) {
+            return "redirect:/management/orders";
+        }
+        return "redirect:/profile";
     }
 
     @GetMapping("/orders/{id}")
@@ -202,7 +256,7 @@ public class FrontendController {
                 .orElseThrow(() -> new RuntimeException("Order not found"));
         model.addAttribute("order", order);
         model.addAttribute("rows", order.getOrderRowSet());
-        return "order/detail";
+        return "orders/detail";
     }
 
     @GetMapping("/error/403")

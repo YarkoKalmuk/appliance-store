@@ -10,6 +10,7 @@ import com.epam.rd.autocode.assessment.appliances.service.OrderService;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,6 +30,9 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Orders createOrder(Orders order) {
         validateOrder(order);
+        if (order.getCreatedAt() == null) {
+            order.setCreatedAt(LocalDateTime.now());
+        }
         order.setApproved(false);
         return ordersRepository.save(order);
     }

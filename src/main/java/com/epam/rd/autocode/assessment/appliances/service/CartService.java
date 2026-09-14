@@ -1,6 +1,6 @@
 package com.epam.rd.autocode.assessment.appliances.service;
 
-import com.epam.rd.autocode.assessment.appliances.model.Appliance;
+import com.epam.rd.autocode.assessment.appliances.dto.CartItemDTO;
 import java.math.BigDecimal;
 import java.util.Map;
 import java.util.Optional;
@@ -13,7 +13,7 @@ public interface CartService {
     
     void updateItemQuantity(Long applianceId, Long quantity);
     
-    Map<Long, Object> getCartItems();
+    Map<Long, CartItemDTO> getCartItems();
     
     BigDecimal getCartTotal();
     
@@ -23,5 +23,5 @@ public interface CartService {
     
     boolean isItemInCart(Long applianceId);
     
-    Optional<Object> getCartItem(Long applianceId);
+    Optional<CartItemDTO> getCartItem(Long applianceId);
 }

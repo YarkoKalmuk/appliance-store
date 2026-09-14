@@ -20,10 +20,6 @@
         .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; padding: 60px 0; }
         .feature-card { text-align: center; padding: 30px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
         .feature-icon { font-size: 3rem; color: #007bff; margin-bottom: 15px; }
-        .cta-section { background-color: #f8f9fa; padding: 60px 20px; text-align: center; }
-        .cta-section h2 { margin-bottom: 30px; }
-        .cta-buttons { display: flex; justify-content: center; align-items: stretch; gap: 1rem; flex-wrap: wrap; }
-        .cta-buttons .btn { margin: 0; min-width: 190px; padding: 0.75rem 1.5rem; display: inline-flex; align-items: center; justify-content: center; }
         .navbar-nav { align-items: center; gap: 0.25rem; }
         .nav-lang-switcher { display: flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
         .nav-lang-switcher .nav-link { padding: 0.5rem 0.25rem; }
@@ -66,22 +62,6 @@
         </div>
     </section>
 </main>
-
-<!-- CTA Section -->
-<section class="cta-section">
-    <div class="container">
-        <h2 th:text="#{home.cta.title}">Ready to Get Started?</h2>
-        <div class="cta-buttons">
-            <sec:authorize access="isAnonymous()">
-                <a th:href="@{/login}" class="btn btn-primary btn-lg" th:text="#{home.cta.signin}">Sign In</a>
-                <a th:href="@{/register}" class="btn btn-outline-primary btn-lg" th:text="#{home.cta.register}">Create Account</a>
-            </sec:authorize>
-            <sec:authorize access="isAuthenticated()">
-                <a th:href="@{/appliances}" class="btn btn-primary btn-lg" th:text="#{home.cta.shopping}">Start Shopping</a>
-            </sec:authorize>
-        </div>
-    </div>
-</section>
 
 <!-- Footer -->
 <footer class="bg-dark text-light py-4 mt-5">
